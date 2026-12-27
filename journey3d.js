@@ -42,6 +42,13 @@ const st = caps.map(c => {
   return { el: c, shape: c.dataset.shape, en: c.dataset.signEn, ko: c.dataset.signKo, sea: !!c.dataset.sea, light: { i: +i, x: +x, y: +y, c: hex(col) } };
 });
 const n = st.length;
+st.forEach((s, i) => { s.beside = i > 0 && i < n - 1; if (s.beside) s.el.classList.add("beside"); });
+// a thin line from the train to the words it brings
+const leader = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+leader.setAttribute("class", "leader"); leader.innerHTML = '<line x1="0" y1="0" x2="0" y2="0"/><circle r="4"/>';
+journey.querySelector(".stage").appendChild(leader);
+const leadLine = leader.querySelector("line"), leadDot = leader.querySelector("circle");
+let capSide = 1, capX = null, capY = null;
 
 // route map
 st.forEach((s, i) => {
@@ -260,13 +267,14 @@ function placeFrames(f, time) {
     const near = 1 - smooth(clamp((Math.abs(f - fm.i) - 0.16) / 0.3));
     const show = near > 0.01 && !(m && fm.slot === 1);
     fm.g.visible = show; if (!show) return;
-    const dir = fm.slot === 0 ? 1 : -1, sx = m ? 0 : 0.64 * dir;
-    let h = halfH * (m ? 0.3 : 0.4);
+    const pair = frames.some(o => o !== fm && o.i === fm.i);   // two photos: stack them on the far side
+    const dir = -capSide, sx = m ? 0 : 0.64 * dir;
+    let h = halfH * (m ? 0.3 : pair ? 0.3 : 0.4);
     if (fm.aspect > 1.2) h *= 0.78;
     const drift = Math.sin(time * 0.6 + fm.seed) * 0.02;
     fm.g.position.copy(camera.position).addScaledVector(camFwd, D)
       .addScaledVector(camRight, (sx + dir * (1 - near) * 0.08) * halfW)
-      .addScaledVector(camUp, ((m ? -0.12 : -0.06) + drift - (1 - near) * 0.06) * halfH);
+      .addScaledVector(camUp, ((m ? -0.12 : pair ? (fm.slot === 0 ? 0.3 : -0.36) : -0.06) + drift - (1 - near) * 0.06) * halfH);
     fm.g.quaternion.copy(camera.quaternion);
     fm.g.rotateY(-dir * (m ? 0 : 0.22));
     fm.g.scale.setScalar(h * 2 * (0.9 + 0.1 * near));
@@ -517,17 +525,20 @@ function tick(now) {
   if (Math.abs(target - cur) < 0.4) cur = target;
   let q = clamp((cur - top0) / span);
   if (FILM) q = filmQ(now);
-  const f = q * (n - 1);
+  // the train pulls into each station and stands there for a stretch of scrolling
+  const fr0 = q * (n - 1), kq = Math.min(Math.floor(fr0), n - 2);
+  const f = FILM ? fr0 : kq + smooth(clamp((fr0 - kq - 0.28) / 0.44));
   const u = uAt(q);
   const du = (u - lastU) * LEN; lastU = u; dist += du;
 
   // captions and route
   st.forEach((s, i) => {
     const d = Math.abs(f - i);
-    let o = i === 0 ? 1 - smooth(clamp((f - 0.12) / 0.3)) : 1 - smooth(clamp((d - 0.26) / 0.14));
-    if (i === n - 1) o = smooth(clamp((f - (n - 1.4)) / 0.16));
+    let o = i === 0 ? 1 - smooth(clamp((f - 0.06) / 0.2)) : 1 - smooth(clamp((d - 0.03) / 0.1));
+    if (i === n - 1) o = smooth(clamp((f - (n - 1.12)) / 0.1));
     s.el.style.opacity = o.toFixed(3);
-    s.el.style.transform = `translateX(-50%) translateY(${(o < 1 ? (f - i) * -24 : 0).toFixed(1)}px)`;
+    s.o = o;
+    if (!s.beside) s.el.style.transform = `translateX(-50%) translateY(${(o < 1 ? (f - i) * -24 : 0).toFixed(1)}px)`;
     s.el.style.visibility = o < 0.01 ? "hidden" : "visible";
     if (s.btn) { s.btn.classList.toggle("on", f >= i - 0.5); s.btn.classList.toggle("here", Math.abs(f - i) < 0.5); }
   });
@@ -602,6 +613,30 @@ function tick(now) {
   const k = reduce ? 1 : ease(0.14);
   camPos.lerp(tmpA, k); camLook.lerp(tmpL, k);
   camera.position.copy(camPos); camera.lookAt(camLook);
+  // words beside the train: find the train on screen and set the card next to it
+  { const mid = train[1].position.clone().add(UP.clone().multiplyScalar(1.2));
+    if (inAir(u)) mid.copy(planePos);
+    const v = mid.project(camera), tx = (v.x + 1) / 2 * vw, ty = (1 - v.y) / 2 * vh;
+    const act = st.find(x => x.beside && x.o > 0.01), m = mobileQ.matches;
+    let lo = 0;
+    if (act) {
+      const el = act.el, w = el.offsetWidth, h = el.offsetHeight;
+      if (Math.abs(f - st.indexOf(act)) > 0.2 || capX === null) capSide = tx < vw * 0.5 ? 1 : -1;
+      let x, y;
+      if (m) { x = vw / 2 - w / 2; y = Math.max(78, Math.min(ty - h - 70, vh * 0.5 - h)); }
+      else { x = capSide > 0 ? tx - w * 0.12 : tx - w * 0.88; y = ty - h - 90; }
+      x = Math.min(Math.max(x, 24), vw - w - 24); y = Math.min(Math.max(y, 78), vh - h - 120);
+      if (capX === null || act !== st.lastAct) { capX = x; capY = y; }
+      capX += (x - capX) * ease(0.2); capY += (y - capY) * ease(0.2); st.lastAct = act;
+      el.style.left = capX + "px"; el.style.top = capY + "px";
+      el.style.transform = `translateY(${((1 - act.o) * 14).toFixed(1)}px)`;
+      const ex = Math.min(Math.max(tx, capX + 20), capX + w - 20), ey = capY + h;
+      leadLine.setAttribute("x1", tx); leadLine.setAttribute("y1", ty); leadLine.setAttribute("x2", ex); leadLine.setAttribute("y2", ey);
+      leadDot.setAttribute("cx", tx); leadDot.setAttribute("cy", ty);
+      lo = act.o;
+    }
+    leader.style.opacity = lo.toFixed(3);
+  }
   placeFrames(f, time);
 
   // only draw while the journey can be seen

@@ -180,3 +180,14 @@ body.end .film-ui,body.end .scroll-cue{opacity:0;pointer-events:none}
   .film-bar{bottom:5vh}
 }
 body[data-mode="film"] #violin{margin-top:0;padding-top:14vh}
+
+/* words that the train brings: a card beside it, joined by a thin line */
+.cap.beside{left:0;top:0;width:min(440px,40vw);text-align:left;padding:22px 26px 20px;transform:none}
+.cap.beside .prose{margin:0}
+.cap.beside .halls{font-size:clamp(20px,1.9vw,28px)}
+.leader{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:1}
+.leader line{stroke:#D7FF3A;stroke-width:1;stroke-dasharray:3 4}
+.leader circle{fill:#D7FF3A;filter:drop-shadow(0 0 6px #D7FF3A)}
+@media (max-width:860px){ .cap.beside{width:90vw;text-align:center;padding:18px 20px 16px} .cap.beside .prose{margin:0 auto} }
+.movie-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+body[data-mode="film"] .cap{z-index:2}
