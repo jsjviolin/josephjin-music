@@ -30,10 +30,10 @@ const SCENES = [
   { d: 5.5, img: 7, f: 0.5, z0: 1.110, z1: 1.033, x0: 0.2, x1: -0.2, y0: -0.2, y1: 0 },
   { d: 6.0, img: 8, f: 0.62, z0: 1.028, z1: 1.099, x0: -0.2, x1: 0.2, y0: 0.4, y1: -0.4 },
   { d: 7.0, img: 9, f: 0.86, z0: 1.083, z1: 1.022, x0: -0.7, x1: -0.9, y0: 0, y1: 0 },
-  { d: 7.0, img: 10, f: 0.58, my: 0.74, z0: 1.022, z1: 1.077, x0: 0, x1: 0, y0: 0.4, y1: -0.2, last: true }
+  { d: 7.0, img: 10, f: 0.58, z0: 1.022, z1: 1.077, x0: 0, x1: 0, y0: 0.4, y1: -0.2, last: true }
 ];
 let acc = 0; SCENES.forEach(s => { s.t0 = acc; acc += s.d; });
-const TOTAL = acc, XF = 1.3;   // cross-fade seconds
+const TOTAL = acc, XF = 1.0;   // transition: the old scene sinks into dark, then the new one rises
 
 const imgs = {}, deps = {}, tex = {};
 for (let i = 1; i <= 10; i++) {
@@ -109,7 +109,7 @@ function drawScene(s, l, alpha) {
     const cover = tall ? (H * 0.62) / t.h : Math.max(W / t.w, H / t.h);
     const z = cover * (s.z0 + (s.z1 - s.z0) * e) * (tall ? 1 : 1.04);
     const dw = t.w * z, dh = t.h * z, ox = (dw - W) / 2, oy = tall ? 0 : (dh - H) / 2;
-    const x = tall ? Math.min(0, Math.max(W - dw, W / 2 - dw * (s.f ?? 0.5))) + (W - dw) * 0.04 * (s.x1 - s.x0) * (e - 0.5) : (W - dw) / 2 + ox * 0.6 * (s.x0 + (s.x1 - s.x0) * e), y = tall ? H * (s.my ?? 0.68) - dh / 2 : (H - dh) / 2 + oy * 0.6 * (s.y0 + (s.y1 - s.y0) * e);
+    const x = tall ? Math.min(0, Math.max(W - dw, W / 2 - dw * (s.f ?? 0.5))) + (W - dw) * 0.04 * (s.x1 - s.x0) * (e - 0.5) : (W - dw) / 2 + ox * 0.6 * (s.x0 + (s.x1 - s.x0) * e), y = tall ? H * (s.my ?? 0.4) - dh / 2 : (H - dh) / 2 + oy * 0.6 * (s.y0 + (s.y1 - s.y0) * e);
     const bc = Math.max(W / t.w, H / t.h) * 1.05, bw = t.w * bc, bh = t.h * bc;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.img);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.dep);
@@ -151,9 +151,11 @@ function frame(now) {
   SCENES.forEach((s, i) => {
     const end = s.t0 + s.d;
     // scene i is visible from its start until the next one has faded in
-    if (t < s.t0 - (i ? 0 : 0) || t > end + XF) return;
-    const fin = i === 0 ? smooth(clamp(t / 1.6)) : smooth(clamp((t - s.t0) / XF));
+    if (t < s.t0 || t > end + XF) return;
+    const fin = i === 0 ? smooth(clamp(t / 1.6)) : smooth(clamp((t - s.t0 - XF * 0.45) / (XF * 0.55)));
+    const fout = s.last ? 1 : 1 - smooth(clamp((t - end) / (XF * 0.5)));
     const l = clamp((t - s.t0) / (s.d + XF));
+    if (t > end && !s.last) { drawScene(s, l, fout); return; }
     drawScene(s, l, fin);
     // caption
   });

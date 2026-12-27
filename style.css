@@ -195,3 +195,12 @@ body[data-mode="film"] .cap{background:rgba(8,10,8,.62)}
 body[data-mode="film"] .light,body[data-mode="film"] .grain{display:none}
 .fx-layer{position:absolute;inset:0;pointer-events:none}
 @media (min-width:861px){body[data-mode="film"] .cap{top:auto;bottom:11vh}}
+/* readability pass (design desk review) */
+.roles,.ko-name{color:rgba(242,242,236,.78)}
+.bio p,.card p,.card li{font-size:max(16px,1em);color:#DDDDD4}
+.bio p{font-size:17px}
+.photo-one figcaption,.film figcaption,.inquiry label,.choice legend,.fine{color:#B9B9AF}
+.inquiry label,.choice legend{font-size:14px}
+.foot{color:#A9A9A0}
+body[data-mode="film"] .scroll-cue{display:none}
+@media (max-width:860px){body[data-mode="film"] .cap{top:auto;bottom:calc(5vh + 64px)}}
