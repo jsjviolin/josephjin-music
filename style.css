@@ -204,3 +204,17 @@ body[data-mode="film"] .light,body[data-mode="film"] .grain{display:none}
 .foot{color:#A9A9A0}
 body[data-mode="film"] .scroll-cue{display:none}
 @media (max-width:860px){body[data-mode="film"] .cap{top:auto;bottom:calc(5vh + 64px)}}
+/* ---------- 2D fallback: the railway becomes a route map ---------- */
+html.flat #film,html.flat .route,html.flat .skip,html.flat .leader{display:none!important}
+html.flat .journey{height:auto!important;padding:120px 0 80px;background:radial-gradient(ellipse at 50% 0,#17200c,#0A0A09 60%)}
+html.flat .journey .stage{position:relative;height:auto;overflow:visible;display:flex;flex-direction:column;align-items:center;gap:44px;padding:0 0 0 0}
+html.flat .journey .stage::before{content:"";position:absolute;top:10px;bottom:10px;left:50%;width:2px;margin-left:-1px;background:repeating-linear-gradient(#D7FF3A 0 8px,transparent 8px 16px);opacity:.55}
+html.flat .cap,html.flat .cap.beside{position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;width:min(560px,88vw);text-align:center}
+html.flat .cap::before{content:"";position:absolute;left:50%;top:-30px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#D7FF3A;box-shadow:0 0 14px #D7FF3A}
+html.flat .cap.prologue{background:none;border:0;box-shadow:none;backdrop-filter:none}
+html.flat .cap.prologue::before{display:none}
+html.flat .cap .cue{display:none}
+html.flat #violin{margin-top:0}
+html.flat .journey .stage::before{display:none}
+html.flat .cap:not(.prologue)::after{content:"";position:absolute;left:50%;top:-45px;height:45px;width:2px;margin-left:-1px;background:repeating-linear-gradient(#D7FF3A 0 6px,transparent 6px 12px);opacity:.5}
+html.flat .cap::before{top:-28px;z-index:1}

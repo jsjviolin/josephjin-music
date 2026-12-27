@@ -62,7 +62,10 @@ st.forEach((s, i) => {
 });
 
 // ---------- renderer ----------
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); }
+catch (e) { document.documentElement.classList.add("flat"); throw new Error("WebGL unavailable: showing the 2D page"); }
+window.__j3d = true;
 renderer.setClearColor(0x0a0a09, 1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();

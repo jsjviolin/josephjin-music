@@ -190,6 +190,14 @@
   <p class="small">&copy; 2026 Joseph Jin</p>
 </footer>
 
+<script>
+  // 2D fallback: no WebGL, or the 3D module never starts (old browsers) -> a flat route map
+  (function () {
+    var ok = false; try { var c = document.createElement("canvas"); ok = !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) {}
+    if (!ok) document.documentElement.classList.add("flat");
+    else setTimeout(function () { if (!window.__j3d) document.documentElement.classList.add("flat"); }, 6000);
+  })();
+</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module" src="journey3d.js"></script>
 <script src="main.js"></script>
