@@ -582,7 +582,9 @@ function tick(now) {
   marks.forEach(mk => {
     if (SHAPE_AT[mk.i]) mk.g.lookAt(camera.position.x, mk.g.position.y, camera.position.z); // always turn to face us
     const near = 1 - smooth(clamp((Math.abs(f - mk.i) - 0.1) / 0.6));
-    mk.mat.opacity = 0.3 + near * 0.7;
+    // on the title screen the first landmark stays out of the way of the name
+    const intro = mk.i === 1 && !FILM ? smooth(clamp((f - 0.08) / 0.3)) : 1;
+    mk.mat.opacity = (0.3 + near * 0.7) * intro;
     mk.lamp.intensity = near * 40;
     const k = Math.floor(((time * 0.09) % 1) * (mk.pts.length - 1));
     mk.spark.position.copy(mk.pts[k]); mk.spark.visible = near > 0.05;
