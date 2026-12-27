@@ -37,6 +37,8 @@ const INQUIRY_ENDPOINT = "";
     sunrise: "M40 640 L320 640 A180 180 0 0 1 680 640 L960 640"
   };
   const N = 420;
+  const LINE = new Float32Array(N * 2);
+  for (let i = 0; i < N; i++) { LINE[i * 2] = -0.42 + 0.84 * i / (N - 1); LINE[i * 2 + 1] = 0; }
   const svgNS = "http://www.w3.org/2000/svg";
   const probe = document.createElementNS(svgNS, "svg");
   probe.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
@@ -109,22 +111,23 @@ const INQUIRY_ENDPOINT = "";
         s.style.setProperty("--v", w.toFixed(3));
         if (w > 0.02 && v.paused) v.play().catch(() => {}); else if (w <= 0.02 && !v.paused) v.pause();
       }
-      s.querySelectorAll(".halls li").forEach((li, k) => li.style.setProperty("--o", smooth(clamp((p + 0.25 - k * 0.07) / 0.2)).toFixed(3)));
+      s.querySelectorAll(".halls li").forEach((li, k) => li.style.setProperty("--o", smooth(clamp((p + 0.25 - k * (mobileQ.matches ? 0.015 : 0.06)) / 0.2)).toFixed(3)));
     });
 
     // which two shapes, and how far between them
     let k = 0;
     while (k < keys.length - 1 && cur >= keys[k + 1]) k++;
     let t = 0;
-    if (k < keys.length - 1 && cur > keys[k]) t = smooth(clamp(((cur - keys[k]) / (keys[k + 1] - keys[k]) - 0.3) / 0.55));
+    if (k < keys.length - 1 && cur > keys[k]) t = clamp(((cur - keys[k]) / (keys[k + 1] - keys[k]) - 0.38) / 0.4);
     if (cur < keys[0]) t = 0;
     const A = cfg[k], B = cfg[Math.min(k + 1, cfg.length - 1)];
+    const te = smooth(t);
 
     // light
     const I = mix(A.light.i, B.light.i, t);
     const c = A.light.c.map((v, j) => Math.round(mix(v, B.light.c[j], t)));
-    lightEl.style.setProperty("--lx", mix(A.light.x, B.light.x, t) + "%");
-    lightEl.style.setProperty("--ly", mix(A.light.y, B.light.y, t) + "%");
+    lightEl.style.setProperty("--lx", mix(A.light.x, B.light.x, te) + "%");
+    lightEl.style.setProperty("--ly", mix(A.light.y, B.light.y, te) + "%");
     lightEl.style.setProperty("--lc", `rgb(${c})`);
     lightEl.style.setProperty("--lr", (34 + I * 76) + "%");
     lightEl.style.setProperty("--li", (0.35 + I * 0.65).toFixed(3));
@@ -139,13 +142,17 @@ const INQUIRY_ENDPOINT = "";
       return { x: x * vw, y: y * vh, s: size, a: cb.box.a };
     };
     const bA = box(A), bB = box(B);
-    const bx = mix(bA.x, bB.x, t), by = mix(bA.y, bB.y, t), bs = mix(bA.s, bB.s, t);
+    const bx = mix(bA.x, bB.x, te), by = mix(bA.y, bB.y, te), bs = mix(bA.s, bB.s, te);
     const alpha = mix(bA.a, bB.a, t);
     for (let i = 0; i < N * 2; i += 2) {
       // slight breathing so the line is never frozen
       const w = reduce ? 0 : Math.sin(time * 0.8 + i * 0.015) * 0.0025;
-      pts[i] = bx + (mix(A.shape[i], B.shape[i], t) + w) * bs;
-      pts[i + 1] = by + (mix(A.shape[i + 1], B.shape[i + 1], t) - w) * bs;
+      // unwind to a straight line, then wind into the next shape
+      let sx, sy;
+      if (t < 0.5) { const u = smooth(t * 2); sx = mix(A.shape[i], LINE[i], u); sy = mix(A.shape[i + 1], LINE[i + 1], u); }
+      else { const u = smooth((t - 0.5) * 2); sx = mix(LINE[i], B.shape[i], u); sy = mix(LINE[i + 1], B.shape[i + 1], u); }
+      pts[i] = bx + (sx + w) * bs;
+      pts[i + 1] = by + (sy - w) * bs;
     }
 
     // draw
