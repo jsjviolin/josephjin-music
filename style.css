@@ -82,6 +82,7 @@ body.end .route{opacity:.0;pointer-events:none}
 
 /* biographies */
 .card-section{position:relative;z-index:2;padding:14vh var(--pad);display:flex;justify-content:center}
+#violin{margin-top:-35vh;padding-top:0}
 .card{background:var(--paper);color:var(--ink);max-width:860px;width:100%;padding:clamp(32px,6vw,84px);border-radius:2px;box-shadow:0 40px 100px rgba(0,0,0,.45)}
 .card .eyebrow{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--gold);margin-bottom:8px}
 .card h3{font-family:var(--serif);font-weight:300;font-size:clamp(34px,3.8vw,50px);line-height:1.1;margin-bottom:26px}

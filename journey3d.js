@@ -149,7 +149,7 @@ const goldSoft = new THREE.LineBasicMaterial({ color: GOLD, transparent: true, o
 
 const seaCenter = SP[seaI].clone(); seaCenter.y = -2.5;
 const seaGeo = new THREE.PlaneGeometry(120, 120, 60, 60); seaGeo.rotateX(-Math.PI / 2);
-const sea = new THREE.LineSegments(new THREE.WireframeGeometry(seaGeo), new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.07, toneMapped: false }));
+const sea = new THREE.LineSegments(new THREE.WireframeGeometry(seaGeo), new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.03, toneMapped: false }));
 sea.position.copy(seaCenter); scene.add(sea);
 const seaPos = sea.geometry.attributes.position, seaBase = seaPos.array.slice();
 
@@ -193,6 +193,7 @@ function shapePoints(d, N = 320) {
 }
 const SIZE = { violin: 9, door: 8, clock: 8, staff: 10, skyline: 16, hall: 12, star: 7, beat: 9, sunrise: 26 };
 const marks = [];
+const SHAPE_AT = st.map(x => !!x.shape && x.shape !== "sunrise" && x.shape !== "star");
 st.forEach((s, i) => {
   if (!s.shape) return;
   const pts = shapePoints(SHAPES[s.shape]);
@@ -204,16 +205,16 @@ st.forEach((s, i) => {
   const side = i % 2 ? -1 : 1, size = SIZE[s.shape];
   line.scale.setScalar(size);
   const base = f.p.clone().addScaledVector(f.s, side * (size * 0.5 + 3)).addScaledVector(UP, -0.2);
-  if (s.shape === "star") base.addScaledVector(UP, 7);
+  if (s.shape === "star") base.copy(f.p).addScaledVector(f.t, 14).addScaledVector(UP, 4);
   if (s.shape === "sunrise") base.copy(f.p).addScaledVector(f.t, 30).addScaledVector(UP, -8);
   g.position.copy(base);
-  g.lookAt(base.clone().add(s.shape === "sunrise" ? f.t.clone().negate() : f.s.clone().multiplyScalar(-side)));
+  g.lookAt(base.clone().add(s.shape === "sunrise" || s.shape === "star" ? f.t.clone().negate() : f.s.clone().multiplyScalar(-side)));
   scene.add(g);
   // a spark that runs along the shape
   const spark = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshBasicMaterial({ color: GOLD_HOT, toneMapped: false }));
   line.add(spark); spark.scale.setScalar(1 / size * 1.4);
   const lamp = new THREE.PointLight(0xffcf8a, 0, 26, 1.6); lamp.position.copy(base).addScaledVector(UP, 4); scene.add(lamp);
-  marks.push({ i, mat, spark, pts, lamp, line, center: base.clone().addScaledVector(UP, size * 0.45) });
+  marks.push({ g, i, mat, spark, pts, lamp, line, center: base.clone().addScaledVector(UP, size * 0.45) });
 });
 
 // station signs: a post and a lit plate with the name, drawn to a small canvas texture
@@ -346,7 +347,7 @@ function placePlane(u, time) {
   if (planeT.lengthSq() < 1e-6) planeT.copy(f.t); planeT.normalize();
   plane.position.copy(planePos);
   const s = new THREE.Vector3().crossVectors(planeT, UP).normalize(), up = new THREE.Vector3().crossVectors(s, planeT);
-  plane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(planeT, up, s.clone().negate()));
+  plane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(planeT, up, s));
   const bank = k > 0 && k < 1 ? Math.sin(k * Math.PI * 2) * 0.18 : 0;
   plane.rotateX(bank);
   plane.userData.beacon.visible = Math.sin(time * 6) > 0.3;
@@ -358,18 +359,18 @@ function placePlane(u, time) {
 const SHOTS = [
   { s: 18, u: 14, b: 26, la: 3 },              // opening: high and wide
   { s: 13, u: 3, b: 3, la: 0 },                // Seoul: side on
-  { s: 1, u: 26, b: 6, la: 0 },                // the door: from above
+  { s: 4, u: 15, b: 9, la: 1 },                // the door: from above
   { s: 2.5, u: 3.2, b: 13, la: 8 },            // one more year: chasing behind
   { s: -7, u: 1.8, b: -15, la: -3 },           // SNU: low, in front, the train coming at us
   { s: 9, u: 6, b: 11, la: 4 },                // the sea: flying alongside the plane
   { s: -15, u: 4, b: 4, la: 3 },               // New York: the other side, city behind
-  { s: 3, u: 28, b: -5, la: 0 },               // the stage: overhead again
-  { s: 7, u: 0.6, b: 11, la: 2, ly: 6 },       // the dream: low, looking up at the star
+  { s: 5, u: 16, b: -6, la: 0 },               // the stage: overhead again
+  { s: 3, u: 1.6, b: 10, la: 12, ly: 3 },       // the dream: low, looking up at the star
   { orbit: 15, u: 5 },                         // Roslyn: circling
   { s: 6, u: 9, b: 22, la: 26, ly: 4 }         // coda: behind, rising towards the sunrise
 ];
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpL = new THREE.Vector3(), tmpM = new THREE.Vector3();
-function shotPose(shot, fr, time, outPos, outLook) {
+function shotPose(shot, fr, time, outPos, outLook, i) {
   if (shot.orbit) {
     const a = time * 0.18;
     const Mo = mobileQ.matches ? 1.5 : 1;
@@ -378,8 +379,12 @@ function shotPose(shot, fr, time, outPos, outLook) {
     return;
   }
   const M = mobileQ.matches ? 1.55 : 1;
-  outPos.copy(fr.p).addScaledVector(fr.s, shot.s * M).addScaledVector(UP, shot.u * M).addScaledVector(fr.t, -shot.b * M);
-  outLook.copy(fr.p).addScaledVector(fr.t, shot.la).addScaledVector(UP, 0.8 + (shot.ly || 0));
+  // side shots stand across the line from the station's landmark, so both share the frame
+  const side = i % 2 ? -1 : 1, sx = shot.u < 15 && SHAPE_AT[i] ? -side * Math.abs(shot.s) : shot.s;
+  outPos.copy(fr.p).addScaledVector(fr.s, sx * M).addScaledVector(UP, shot.u * M).addScaledVector(fr.t, -shot.b * M);
+  // aim above the train so it sits in the lower third
+  const dist = Math.hypot(shot.s, shot.u, shot.b) * M;
+  outLook.copy(fr.p).addScaledVector(fr.t, shot.la).addScaledVector(UP, 0.8 + (shot.ly || 0) + (shot.u < 15 ? dist * 0.16 : 0));
 }
 
 // ---------- layout ----------
@@ -417,8 +422,8 @@ function tick(now) {
   // captions and route
   st.forEach((s, i) => {
     const d = Math.abs(f - i);
-    let o = i === 0 ? 1 - smooth(clamp((f - 0.12) / 0.3)) : 1 - smooth(clamp((d - 0.2) / 0.24));
-    if (i === n - 1) o = smooth(clamp((f - (n - 1.44)) / 0.24));
+    let o = i === 0 ? 1 - smooth(clamp((f - 0.12) / 0.3)) : 1 - smooth(clamp((d - 0.26) / 0.14));
+    if (i === n - 1) o = smooth(clamp((f - (n - 1.4)) / 0.16));
     s.el.style.opacity = o.toFixed(3);
     s.el.style.transform = `translateX(-50%) translateY(${(o < 1 ? (f - i) * -24 : 0).toFixed(1)}px)`;
     s.el.style.visibility = o < 0.01 ? "hidden" : "visible";
@@ -436,7 +441,7 @@ function tick(now) {
   lightEl.style.setProperty("--lc", `rgb(${lc})`);
   lightEl.style.setProperty("--lr", (34 + I * 76) + "%");
   lightEl.style.setProperty("--li", (0.35 + I * 0.65).toFixed(3));
-  const br = 0.07 + 0.11 * clamp(I) + 0.75 * smooth(clamp((I - 0.95) / 0.2));
+  const br = 0.1 + 0.16 * clamp(I) + 0.75 * smooth(clamp((I - 0.95) / 0.2));
   fogCol.setRGB(lc[0] / 255 * br + 0.035, lc[1] / 255 * br + 0.03, lc[2] / 255 * br + 0.025, THREE.SRGBColorSpace);
   scene.fog.color.copy(fogCol); scene.background = fogCol;
   const dk = clamp((I - 0.9) / 0.25);
@@ -450,13 +455,14 @@ function tick(now) {
     car.visible = !(uk > uA - 0.3 / LEN && uk < uB);
     const fr = frameAt(uk);
     car.position.copy(fr.p);
-    const m4 = new THREE.Matrix4().makeBasis(fr.t, fr.up, fr.s.clone().negate());
+    const m4 = new THREE.Matrix4().makeBasis(fr.t, fr.up, fr.s);
     car.quaternion.setFromRotationMatrix(m4);
   });
   wheels.forEach(({ w, r }) => { w.rotation.z = -dist / r; });
 
   // landmarks wake up as the train comes near
   marks.forEach(mk => {
+    if (SHAPE_AT[mk.i]) mk.g.lookAt(camera.position.x, mk.g.position.y, camera.position.z); // always turn to face us
     const near = 1 - smooth(clamp((Math.abs(f - mk.i) - 0.1) / 0.6));
     mk.mat.opacity = 0.3 + near * 0.7;
     mk.lamp.intensity = near * 40;
@@ -478,15 +484,19 @@ function tick(now) {
   if (pk > 0 && pk < 1) { fr.p = planePos.clone(); }
   const j0 = Math.min(Math.floor(f), n - 1), j1 = Math.min(j0 + 1, n - 1);
   const tb = smooth(clamp((f - j0 - 0.22) / 0.56));
-  shotPose(SHOTS[j0], fr, time, tmpA, tmpL);
-  shotPose(SHOTS[j1], fr, time, tmpB, tmpM);
+  shotPose(SHOTS[j0], fr, time, tmpA, tmpL, j0);
+  shotPose(SHOTS[j1], fr, time, tmpB, tmpM, j1);
   tmpA.lerp(tmpB, tb); tmpL.lerp(tmpM, tb);
+  // between two shots, keep a fair distance from the train and keep it in view
+  { const away = tmpA.clone().sub(fr.p), d = away.length(), dmin = (mobileQ.matches ? 1.5 : 1) * 12;
+    if (d < dmin) { if (d < 0.01) away.copy(fr.s); away.normalize(); away.y = Math.max(away.y, 0.25); away.normalize(); tmpA.copy(fr.p).addScaledVector(away, dmin); }
+    const mid = Math.sin(Math.PI * tb); tmpL.lerp(fr.p.clone().addScaledVector(UP, 1.5), mid * 0.6); }
   const ns = Math.round(f), mk = marks.find(m => m.i === ns);
-  if (mk) tmpL.lerp(mk.center, 0.5 * (1 - smooth(clamp(Math.abs(f - ns) / 0.5))));
+  if (mk) tmpL.lerp(mk.center, 0.28 * (1 - smooth(clamp(Math.abs(f - ns) / 0.5))));
   // a slow drift so the picture is never still
   if (!reduce) { tmpA.x += Math.sin(time * 0.3) * 0.25; tmpA.y += Math.sin(time * 0.23) * 0.18; }
   if (first) { camPos.copy(tmpA); camLook.copy(tmpL); first = false; }
-  const k = reduce ? 1 : 0.08;
+  const k = reduce ? 1 : 0.14;
   camPos.lerp(tmpA, k); camLook.lerp(tmpL, k);
   camera.position.copy(camPos); camera.lookAt(camLook);
 
