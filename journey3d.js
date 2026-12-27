@@ -1,0 +1,503 @@
+// Joseph Jin — the journey in 3D.
+// A line-art train winds along one railway through space. Scroll moves it at a
+// steady rate; at every station the camera takes a different angle (side, overhead,
+// chasing, low in front, circling), and glides between them.
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+const root = document.documentElement;
+const journey = document.getElementById("journey");
+const caps = [...journey.querySelectorAll(".cap")];
+const canvas = document.getElementById("world");
+const lightEl = document.getElementById("light");
+const header = document.querySelector(".top");
+const teaching = document.getElementById("teaching");
+const cards = [...document.querySelectorAll(".card")];
+const route = document.getElementById("route");
+const routeFill = document.getElementById("routeFill");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mobileQ = matchMedia("(max-width: 860px)");
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = t => t * t * (3 - 2 * t);
+const mix = (a, b, t) => a + (b - a) * t;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const isKo = () => root.dataset.lang === "ko";
+
+const GOLD = new THREE.Color("#E2C48C");
+const GOLD_HOT = new THREE.Color("#F3D7A0").multiplyScalar(1.25); // glows through bloom
+const INK = new THREE.Color("#5a4326");
+const LIME = new THREE.Color("#D7FF3A").multiplyScalar(1.1);
+const ORANGE = new THREE.Color("#FF6B3D").multiplyScalar(1.8);
+const WARM = new THREE.Color("#F2D59A").multiplyScalar(1.15);
+
+// ---------- stations ----------
+const st = caps.map(c => {
+  const [i, x, y, col] = c.dataset.light.split(",");
+  return { el: c, shape: c.dataset.shape, en: c.dataset.signEn, ko: c.dataset.signKo, sea: !!c.dataset.sea, light: { i: +i, x: +x, y: +y, c: hex(col) } };
+});
+const n = st.length;
+
+// route map
+st.forEach((s, i) => {
+  if (!s.en && i !== 0) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.style.left = (i / (n - 1) * 100) + "%";
+  b.innerHTML = `<span class="en">${i === 0 ? "Start" : s.en}</span><span class="ko">${i === 0 ? "출발" : s.ko}</span>`;
+  b.addEventListener("click", () => scrollTo({ top: journey.offsetTop + (i / (n - 1)) * (journey.offsetHeight - innerHeight) + 2, behavior: reduce ? "auto" : "smooth" }));
+  s.btn = b; route.appendChild(b);
+});
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+renderer.setClearColor(0x15110d, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x15110d, 0.012);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.45, 0.42);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+scene.add(new THREE.HemisphereLight(0xffe3b0, 0x120e0a, 0.55));
+const keyLight = new THREE.DirectionalLight(0xffd9a0, 0.9);
+keyLight.position.set(30, 50, 20); scene.add(keyLight);
+
+// ---------- the railway ----------
+// Stations, laid out so the line climbs, turns back, flies over the sea and rises at the end.
+const SP = [
+  [0, 0, 0], [38, 1, -12], [70, 5, 10], [66, 10, 48], [32, 13, 66],
+  [-10, 4, 52], [-52, 3, 22], [-58, 7, -20], [-28, 15, -48], [14, 9, -44], [44, 20, -22]
+].map(p => new THREE.Vector3(...p));
+const ctrl = [];
+for (let i = 0; i < SP.length; i++) {
+  ctrl.push(SP[i]);
+  if (i < SP.length - 1) {                     // a bend between stations
+    const a = SP[i], b = SP[i + 1], m = a.clone().lerp(b, 0.5);
+    const d = b.clone().sub(a); const side = new THREE.Vector3(-d.z, 0, d.x).normalize();
+    m.addScaledVector(side, (i % 2 ? -1 : 1) * d.length() * 0.18); m.y += (i % 3 === 0 ? 2.5 : -1.5);
+    ctrl.push(m);
+  }
+}
+const curve = new THREE.CatmullRomCurve3(ctrl, false, "centripetal");
+const LEN = curve.getLength();
+// arc position of each station, so every station sits at an even step of the scroll
+const stationU = SP.map(p => {
+  let best = 0, bd = 1e9;
+  for (let k = 0; k <= 2000; k++) { const u = k / 2000, d = curve.getPointAt(u).distanceToSquared(p); if (d < bd) { bd = d; best = u; } }
+  return best;
+});
+const uAt = q => { // q in [0,1] -> arc u, piecewise between stations
+  const f = clamp(q) * (n - 1), i = Math.min(Math.floor(f), n - 2);
+  return mix(stationU[i], stationU[i + 1], f - i);
+};
+const UP = new THREE.Vector3(0, 1, 0);
+function frameAt(u) {
+  u = clamp(u, 0, 1);
+  const p = curve.getPointAt(u), t = curve.getTangentAt(u).normalize();
+  const s = new THREE.Vector3().crossVectors(t, UP).normalize();
+  const up = new THREE.Vector3().crossVectors(s, t).normalize();
+  return { p, t, s, up };
+}
+
+const seaI = st.findIndex(s => s.sea);
+// over the sea the railway stops: a plane takes off from one coast and lands on the other
+const uA = mix(stationU[seaI - 1], stationU[seaI], 0.45), uB = mix(stationU[seaI], stationU[seaI + 1], 0.55);
+const inAir = u => u > uA && u < uB;
+const goldLine = new THREE.LineBasicMaterial({ color: GOLD_HOT, transparent: true, opacity: 0.9, toneMapped: false });
+const goldSoft = new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.35, toneMapped: false });
+{
+  const R = 1400; let rails = [[], []]; const ties = [];
+  const flush = () => { rails.forEach(r => { if (r.length > 1) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(r), goldLine)); }); rails = [[], []]; };
+  for (let k = 0; k <= R; k++) {
+    const u = k / R;
+    if (inAir(u)) { flush(); continue; }
+    const f = frameAt(u);
+    rails[0].push(f.p.clone().addScaledVector(f.s, 0.55));
+    rails[1].push(f.p.clone().addScaledVector(f.s, -0.55));
+  }
+  flush();
+  const T = Math.floor(LEN / 0.9);
+  for (let k = 0; k <= T; k++) {
+    if (inAir(k / T)) continue;
+    const f = frameAt(k / T), a = f.p.clone().addScaledVector(f.s, 0.85).addScaledVector(f.up, -0.06), b = f.p.clone().addScaledVector(f.s, -0.85).addScaledVector(f.up, -0.06);
+    ties.push(a, b);
+  }
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ties), goldSoft));
+  // runways: a lit strip at each coast
+  const rw = [], lights = [];
+  for (const [u0, dir] of [[uA, -1], [uB, 1]]) {
+    for (let k = 0; k <= 24; k++) {
+      const f = frameAt(u0 + dir * (k / 24) * (14 / LEN));
+      if (k % 2 === 0) { const c = f.p.clone().addScaledVector(f.up, -0.04); rw.push(c, c.clone().addScaledVector(f.t, 0.3)); }
+      for (const sd of [2.2, -2.2]) lights.push(f.p.clone().addScaledVector(f.s, sd));
+    }
+  }
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rw), new THREE.LineBasicMaterial({ color: LIME, toneMapped: false })));
+  const lg = new THREE.BufferGeometry().setFromPoints(lights);
+  scene.add(new THREE.Points(lg, new THREE.PointsMaterial({ color: ORANGE, size: 0.22, toneMapped: false })));
+}
+
+// ---------- the sea ----------
+
+const seaCenter = SP[seaI].clone(); seaCenter.y = -2.5;
+const seaGeo = new THREE.PlaneGeometry(120, 120, 60, 60); seaGeo.rotateX(-Math.PI / 2);
+const sea = new THREE.LineSegments(new THREE.WireframeGeometry(seaGeo), new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.07, toneMapped: false }));
+sea.position.copy(seaCenter); scene.add(sea);
+const seaPos = sea.geometry.attributes.position, seaBase = seaPos.array.slice();
+
+// ---------- sky of stars ----------
+{
+  const g = new THREE.BufferGeometry(), N = 2200, a = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const r = 140 + Math.random() * 200, th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1); a.set([r * Math.sin(ph) * Math.cos(th), Math.abs(r * Math.cos(ph)) * 0.8 - 20, r * Math.sin(ph) * Math.sin(th)], i * 3); }
+  g.setAttribute("position", new THREE.BufferAttribute(a, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf3dfb8, size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0.7, fog: false })));
+}
+// floating dust near the line
+const dust = (() => {
+  const g = new THREE.BufferGeometry(), N = 700, a = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const f = frameAt(Math.random()); a.set([f.p.x + (Math.random() - 0.5) * 40, f.p.y + Math.random() * 18 - 3, f.p.z + (Math.random() - 0.5) * 40], i * 3); }
+  g.setAttribute("position", new THREE.BufferAttribute(a, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xe8cf9c, size: 0.12, transparent: true, opacity: 0.6, toneMapped: false }));
+  scene.add(m); return m;
+})();
+
+// ---------- landmarks: each chapter's shape, standing beside the line ----------
+const SHAPES = {
+  violin: "M500 40 C468 40 466 92 500 96 L500 300 C432 300 382 322 386 390 C390 440 424 456 440 470 C400 492 350 540 350 640 C350 782 430 882 500 882 C570 882 650 782 650 640 C650 540 600 492 560 470 C576 456 610 440 614 390 C618 322 568 300 500 300 L500 962",
+  door: "M500 960 L290 960 L290 250 Q500 90 710 250 L710 960 L500 960 L500 140",
+  clock: "M500 150 A350 350 0 1 1 499.99 150 L500 500 L690 560",
+  staff: "M80 360 L920 360 Q960 400 920 440 L80 440 Q40 480 80 520 L920 520 Q960 560 920 600 L80 600 Q40 640 80 680 L920 680",
+  skyline: "M20 960 L20 760 L110 760 L110 640 L170 640 L170 700 L250 700 L250 520 L300 520 L300 430 L330 330 L360 430 L360 520 L410 520 L410 700 L480 700 L480 600 L560 600 L560 380 L590 380 L605 240 L620 380 L650 380 L650 640 L720 640 L720 740 L800 740 L800 560 L870 560 L870 800 L980 800 L980 960",
+  hall: "M40 960 L40 460 Q260 170 480 460 L480 960 L520 960 L520 460 Q740 170 960 460 L960 960",
+  star: "M500 220 L560 420 L770 420 L600 540 L665 745 L500 620 L335 745 L400 540 L230 420 L440 420 Z",
+  beat: "M500 140 C500 360 500 600 480 740 C400 660 300 580 240 520 C410 575 600 575 780 520 C720 420 575 250 500 140",
+  sunrise: "M0 900 L300 900 A200 200 0 0 1 700 900 L1000 900"
+};
+const svgNS = "http://www.w3.org/2000/svg";
+const probe = document.createElementNS(svgNS, "svg");
+probe.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+document.body.appendChild(probe);
+function shapePoints(d, N = 320) {
+  const p = document.createElementNS(svgNS, "path"); p.setAttribute("d", d); probe.appendChild(p);
+  const L = p.getTotalLength(), out = [];
+  for (let i = 0; i < N; i++) { const q = p.getPointAtLength(L * i / (N - 1)); out.push(new THREE.Vector3(q.x / 1000 - 0.5, 1 - q.y / 1000, 0)); }
+  return out;
+}
+const SIZE = { violin: 9, door: 8, clock: 8, staff: 10, skyline: 16, hall: 12, star: 7, beat: 9, sunrise: 26 };
+const marks = [];
+st.forEach((s, i) => {
+  if (!s.shape) return;
+  const pts = shapePoints(SHAPES[s.shape]);
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = new THREE.LineBasicMaterial({ color: GOLD_HOT, transparent: true, opacity: 0.25, toneMapped: false });
+  const line = new THREE.Line(geo, mat);
+  const g = new THREE.Group(); g.add(line);
+  const f = frameAt(stationU[i]);
+  const side = i % 2 ? -1 : 1, size = SIZE[s.shape];
+  line.scale.setScalar(size);
+  const base = f.p.clone().addScaledVector(f.s, side * (size * 0.5 + 3)).addScaledVector(UP, -0.2);
+  if (s.shape === "star") base.addScaledVector(UP, 7);
+  if (s.shape === "sunrise") base.copy(f.p).addScaledVector(f.t, 30).addScaledVector(UP, -8);
+  g.position.copy(base);
+  g.lookAt(base.clone().add(s.shape === "sunrise" ? f.t.clone().negate() : f.s.clone().multiplyScalar(-side)));
+  scene.add(g);
+  // a spark that runs along the shape
+  const spark = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshBasicMaterial({ color: GOLD_HOT, toneMapped: false }));
+  line.add(spark); spark.scale.setScalar(1 / size * 1.4);
+  const lamp = new THREE.PointLight(0xffcf8a, 0, 26, 1.6); lamp.position.copy(base).addScaledVector(UP, 4); scene.add(lamp);
+  marks.push({ i, mat, spark, pts, lamp, line, center: base.clone().addScaledVector(UP, size * 0.45) });
+});
+
+// station signs: a post and a lit plate with the name, drawn to a small canvas texture
+const signs = [];
+function signTexture(text) {
+  const c = document.createElement("canvas"), x = c.getContext("2d");
+  c.width = 512; c.height = 128;
+  x.fillStyle = "#15110d"; x.fillRect(0, 0, 512, 128);
+  x.strokeStyle = "#E2C48C"; x.lineWidth = 4; x.strokeRect(6, 6, 500, 116);
+  x.fillStyle = "#F0DDB4"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = isKo() ? "300 54px 'Noto Serif KR', serif" : "italic 66px 'Cormorant Garamond', serif";
+  x.fillText(text, 256, 68);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function buildSigns() {
+  signs.forEach(s => { scene.remove(s.g); s.mat.map.dispose(); });
+  signs.length = 0;
+  st.forEach((s, i) => {
+    const name = isKo() ? s.ko : s.en;
+    if (!name) return;
+    const f = frameAt(stationU[i]), side = i % 2 ? 1 : -1;
+    const g = new THREE.Group();
+    const base = f.p.clone().addScaledVector(f.s, side * 2.2);
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 2.4, 0)]), goldLine));
+    const mat = new THREE.MeshBasicMaterial({ map: signTexture(name), toneMapped: false, side: THREE.DoubleSide });
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), mat); plate.position.y = 2.7; g.add(plate);
+    g.position.copy(base); g.lookAt(base.clone().add(f.s.clone().multiplyScalar(side)));
+    scene.add(g); signs.push({ g, mat });
+  });
+}
+document.fonts?.ready.then(buildSigns); buildSigns();
+
+// ---------- the train ----------
+const bodyMat = new THREE.MeshStandardMaterial({ color: 0x14110e, metalness: 0.85, roughness: 0.28 });
+const windowMat = new THREE.MeshBasicMaterial({ color: WARM, toneMapped: false });
+const edgeMat = new THREE.LineBasicMaterial({ color: new THREE.Color("#F6F1E7"), toneMapped: false, transparent: true, opacity: 0.85 });
+const limeMat = new THREE.MeshBasicMaterial({ color: LIME, toneMapped: false });
+const orangeMat = new THREE.MeshBasicMaterial({ color: ORANGE, toneMapped: false });
+const whiteMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#FFF6E0").multiplyScalar(2.4), toneMapped: false });
+function edged(geo, pos, thr = 30) {
+  const m = new THREE.Mesh(geo, bodyMat); if (pos) m.position.copy(pos);
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, thr), edgeMat));
+  return m;
+}
+const wheels = [];
+function bogie(g, x) {
+  for (const dx of [-0.28, 0.28]) for (const z of [0.36, -0.36]) {
+    const geo = new THREE.CylinderGeometry(0.15, 0.15, 0.08, 16); geo.rotateX(Math.PI / 2);
+    const w = edged(geo, new THREE.Vector3(x + dx, 0.17, z)); wheels.push({ w, r: 0.15 }); g.add(w);
+  }
+}
+function strip(g, len, x, y, mat, h = 0.022) {           // a glowing line along both sides
+  for (const z of [0.47, -0.47]) { const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, 0.01), mat); m.position.set(x, y, z); g.add(m); }
+}
+// the nose: a long tapered lathe, squashed a little so it reads as a bullet train
+function noseGeo() {
+  const pts = [];
+  for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new THREE.Vector2(0.46 * Math.pow(Math.sin(t * Math.PI / 2), 0.62) + 0.002, t * 2.1)); }
+  const g = new THREE.LatheGeometry(pts, 28); g.rotateZ(-Math.PI / 2); g.scale(-1, 1, 1); g.translate(2.1, 0, 0);
+  return g; // from x=0 (full width) to x=2.1 (tip)
+}
+function makeLoco() {
+  const g = new THREE.Group();
+  g.add(edged(new RoundedBoxGeometry(2.0, 0.92, 0.94, 3, 0.2), new THREE.Vector3(-1.0, 0.78, 0), 50));
+  const nose = new THREE.Mesh(noseGeo(), bodyMat); nose.scale.set(1, 0.98, 1.02); nose.position.set(0, 0.78, 0);
+  nose.add(new THREE.LineSegments(new THREE.EdgesGeometry(nose.geometry, 18), edgeMat)); g.add(nose);
+  // windscreen: a dark glass sweep with a lime rim
+  const ws = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 12, 0, Math.PI * 2, 0, Math.PI / 3.2), new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 1, roughness: 0.05 }));
+  ws.scale.set(1.5, 0.5, 0.9); ws.position.set(0.35, 1.05, 0); g.add(ws);
+  strip(g, 2.0, -1.0, 0.62, limeMat); strip(g, 2.0, -1.0, 1.02, windowMat, 0.16);
+  // the lime line runs down the nose to a point
+  const nl = []; for (let i = 0; i <= 20; i++) { const t = i / 20, r = 0.47 * Math.pow(Math.sin((1 - t) * Math.PI / 2), 0.62); nl.push(new THREE.Vector3(t * 2.08, 0.62 - 0.78 + 0.78 - t * 0.1, r)); }
+  for (const sg of [1, -1]) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(nl.map(v => new THREE.Vector3(v.x, v.y, v.z * sg))), new THREE.LineBasicMaterial({ color: LIME, toneMapped: false })));
+  for (const z of [0.2, -0.2]) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), whiteMat); h.position.set(1.55, 0.6, z); g.add(h); }
+  for (const z of [0.3, -0.3]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.14), orangeMat); t.position.set(-2.0, 0.6, z); g.add(t); }
+  bogie(g, -1.3); bogie(g, 0.3);
+  const head = new THREE.SpotLight(0xfff0d0, 36, 46, 0.4, 0.6, 1.4); head.position.set(1.8, 0.6, 0); head.target.position.set(9, 0.2, 0); g.add(head, head.target);
+  return g;
+}
+function makeCar() {
+  const g = new THREE.Group();
+  g.add(edged(new RoundedBoxGeometry(2.4, 0.92, 0.94, 3, 0.2), new THREE.Vector3(0, 0.78, 0), 50));
+  strip(g, 2.3, 0, 0.62, limeMat); strip(g, 2.0, 0, 1.02, windowMat, 0.16);
+  for (let k = 0; k < 6; k++) for (const z of [0.475, -0.475]) { const d = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.17, 0.01), bodyMat); d.position.set(-0.9 + k * 0.36, 1.02, z); g.add(d); }
+  bogie(g, -0.8); bogie(g, 0.8);
+  return g;
+}
+const train = [makeLoco(), makeCar(), makeCar(), makeCar()];
+train.forEach(c => scene.add(c));
+const CAR_GAP = [0, 2.25, 4.75, 7.25];        // distance behind the front, along the track
+
+// ---------- the plane, waiting on the runway by the sea ----------
+function makePlane() {
+  const g = new THREE.Group();
+  const pts = [];
+  for (let i = 0; i <= 30; i++) { const t = i / 30; const r = 0.42 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), 0.5) * (t > 0.85 ? 1 - (t - 0.85) * 2.5 : 1); pts.push(new THREE.Vector2(Math.max(0.02, r), t * 6)); }
+  const fg = new THREE.LatheGeometry(pts, 24); fg.rotateZ(-Math.PI / 2); fg.scale(-1, 1, 1); fg.translate(3, 0, 0);
+  const body = new THREE.Mesh(fg, bodyMat); body.add(new THREE.LineSegments(new THREE.EdgesGeometry(fg, 20), edgeMat)); g.add(body);
+  const wing = new THREE.Shape(); wing.moveTo(0.7, 0); wing.lineTo(-0.9, 3.4); wing.lineTo(-1.5, 3.4); wing.lineTo(-0.9, 0); wing.closePath();
+  for (const sg of [1, -1]) {
+    const wg = new THREE.ExtrudeGeometry(wing, { depth: 0.06, bevelEnabled: false }); wg.rotateX(Math.PI / 2); if (sg < 0) wg.scale(1, 1, -1);
+    g.add(edged(wg, new THREE.Vector3(0.2, 0.05, 0)));
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), sg > 0 ? limeMat : orangeMat); tip.position.set(-1.25, 0.03, 3.4 * sg); g.add(tip);
+    const eng = new THREE.CylinderGeometry(0.17, 0.15, 0.8, 14); eng.rotateZ(Math.PI / 2);
+    g.add(edged(eng, new THREE.Vector3(0.0, -0.18, 1.2 * sg)));
+    const tw = new THREE.Shape(); tw.moveTo(0, 0); tw.lineTo(-0.5, 1.1); tw.lineTo(-0.85, 1.1); tw.lineTo(-0.6, 0); tw.closePath();
+    const tg = new THREE.ExtrudeGeometry(tw, { depth: 0.04, bevelEnabled: false }); tg.rotateX(Math.PI / 2); if (sg < 0) tg.scale(1, 1, -1);
+    g.add(edged(tg, new THREE.Vector3(-2.3, 0.1, 0)));
+  }
+  const fin = new THREE.Shape(); fin.moveTo(0, 0); fin.lineTo(-0.7, 1.3); fin.lineTo(-1.05, 1.3); fin.lineTo(-0.8, 0); fin.closePath();
+  g.add(edged(new THREE.ExtrudeGeometry(fin, { depth: 0.05, bevelEnabled: false }), new THREE.Vector3(-2.1, 0.25, -0.025)));
+  for (const z of [0.4, -0.4]) { const w = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.07, 0.01), windowMat); w.position.set(0.3, 0.12, z * 1.02); g.add(w); }
+  for (const z of [0.41, -0.41]) { const ls = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.025, 0.01), limeMat); ls.position.set(0.1, -0.06, z); g.add(ls); }
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), orangeMat); beacon.position.set(-2.9, 1.55, 0); g.add(beacon);
+  g.userData.beacon = beacon;
+  for (const k of [0, 1]) { const gear = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 10), bodyMat); gear.rotation.x = Math.PI / 2; gear.position.set(k ? 1.8 : -0.2, -0.5, 0); g.add(gear); }
+  g.scale.setScalar(1.25);
+  return g;
+}
+const plane = makePlane(); scene.add(plane);
+const planePos = new THREE.Vector3(), planeT = new THREE.Vector3();
+function placePlane(u, time) {
+  // parked on the near runway, flying in between, parked on the far runway after
+  const k = clamp((u - uA) / (uB - uA));
+  const uu = mix(uA, uB, k), f = frameAt(uu);
+  const lift = Math.sin(Math.PI * k) ** 0.7 * 14;
+  planePos.copy(f.p).addScaledVector(UP, 0.75 + lift);
+  const k2 = clamp(k + 0.01), f2 = frameAt(mix(uA, uB, k2));
+  planeT.copy(f2.p).addScaledVector(UP, 0.75 + Math.sin(Math.PI * k2) ** 0.7 * 14).sub(planePos);
+  if (planeT.lengthSq() < 1e-6) planeT.copy(f.t); planeT.normalize();
+  plane.position.copy(planePos);
+  const s = new THREE.Vector3().crossVectors(planeT, UP).normalize(), up = new THREE.Vector3().crossVectors(s, planeT);
+  plane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(planeT, up, s.clone().negate()));
+  const bank = k > 0 && k < 1 ? Math.sin(k * Math.PI * 2) * 0.18 : 0;
+  plane.rotateX(bank);
+  plane.userData.beacon.visible = Math.sin(time * 6) > 0.3;
+  return k;
+}
+
+// ---------- camera shots, one per station, in the train's own frame ----------
+// s: to the side, u: up, b: behind, la: look ahead, ly: look up. orbit: circle the train.
+const SHOTS = [
+  { s: 18, u: 14, b: 26, la: 3 },              // opening: high and wide
+  { s: 13, u: 3, b: 3, la: 0 },                // Seoul: side on
+  { s: 1, u: 26, b: 6, la: 0 },                // the door: from above
+  { s: 2.5, u: 3.2, b: 13, la: 8 },            // one more year: chasing behind
+  { s: -7, u: 1.8, b: -15, la: -3 },           // SNU: low, in front, the train coming at us
+  { s: 9, u: 6, b: 11, la: 4 },                // the sea: flying alongside the plane
+  { s: -15, u: 4, b: 4, la: 3 },               // New York: the other side, city behind
+  { s: 3, u: 28, b: -5, la: 0 },               // the stage: overhead again
+  { s: 7, u: 0.6, b: 11, la: 2, ly: 6 },       // the dream: low, looking up at the star
+  { orbit: 15, u: 5 },                         // Roslyn: circling
+  { s: 6, u: 9, b: 22, la: 26, ly: 4 }         // coda: behind, rising towards the sunrise
+];
+const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpL = new THREE.Vector3(), tmpM = new THREE.Vector3();
+function shotPose(shot, fr, time, outPos, outLook) {
+  if (shot.orbit) {
+    const a = time * 0.18;
+    outPos.copy(fr.p).addScaledVector(fr.s, Math.cos(a) * shot.orbit).addScaledVector(fr.t, Math.sin(a) * shot.orbit).addScaledVector(UP, shot.u);
+    outLook.copy(fr.p).addScaledVector(UP, 0.8);
+    return;
+  }
+  outPos.copy(fr.p).addScaledVector(fr.s, shot.s).addScaledVector(UP, shot.u).addScaledVector(fr.t, -shot.b);
+  outLook.copy(fr.p).addScaledVector(fr.t, shot.la).addScaledVector(UP, 0.8 + (shot.ly || 0));
+}
+
+// ---------- layout ----------
+let vw = 0, vh = 0, top0 = 0, span = 1;
+function layout() {
+  vw = innerWidth; vh = innerHeight;
+  const m = mobileQ.matches;
+  renderer.setPixelRatio(Math.min(m ? 1.5 : 2, devicePixelRatio || 1));
+  renderer.setSize(vw, vh, false); composer.setSize(vw, vh);
+  bloom.resolution.set(vw / 2, vh / 2);
+  camera.aspect = vw / vh; camera.fov = m ? 58 : 42; camera.updateProjectionMatrix();
+  journey.style.setProperty("--len", ((n - 1) * 120 + 100) + "vh");
+  top0 = journey.offsetTop; span = journey.offsetHeight - vh;
+}
+addEventListener("resize", layout);
+addEventListener("load", layout);
+layout();
+
+// ---------- loop ----------
+let cur = scrollY, lastU = 0, dist = 0;
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+let first = true;
+const fogCol = new THREE.Color();
+
+function tick(now) {
+  const time = now / 1000;
+  const target = scrollY;
+  cur = reduce ? target : cur + (target - cur) * 0.12;
+  if (Math.abs(target - cur) < 0.4) cur = target;
+  const q = clamp((cur - top0) / span);
+  const f = q * (n - 1);
+  const u = uAt(q);
+  const du = (u - lastU) * LEN; lastU = u; dist += du;
+
+  // captions and route
+  st.forEach((s, i) => {
+    const d = Math.abs(f - i);
+    let o = i === 0 ? 1 - smooth(clamp((f - 0.12) / 0.3)) : 1 - smooth(clamp((d - 0.2) / 0.24));
+    if (i === n - 1) o = smooth(clamp((f - (n - 1.44)) / 0.24));
+    s.el.style.opacity = o.toFixed(3);
+    s.el.style.transform = `translateX(-50%) translateY(${(o < 1 ? (f - i) * -24 : 0).toFixed(1)}px)`;
+    s.el.style.visibility = o < 0.01 ? "hidden" : "visible";
+    if (s.btn) s.btn.classList.toggle("on", f >= i - 0.5);
+  });
+  routeFill.style.setProperty("--rf", (q * 100).toFixed(2) + "%");
+
+  // light and fog follow the station
+  const i0 = Math.min(Math.floor(f), n - 1), i1 = Math.min(i0 + 1, n - 1);
+  const tl = smooth(clamp((f - i0 - 0.3) / 0.5));
+  const A = st[i0].light, B = st[i1].light, I = mix(A.i, B.i, tl);
+  const lc = A.c.map((v, j) => Math.round(mix(v, B.c[j], tl)));
+  lightEl.style.setProperty("--lx", mix(A.x, B.x, tl) + "%");
+  lightEl.style.setProperty("--ly", mix(A.y, B.y, tl) + "%");
+  lightEl.style.setProperty("--lc", `rgb(${lc})`);
+  lightEl.style.setProperty("--lr", (34 + I * 76) + "%");
+  lightEl.style.setProperty("--li", (0.35 + I * 0.65).toFixed(3));
+  const br = 0.07 + 0.11 * clamp(I) + 0.75 * smooth(clamp((I - 0.95) / 0.2));
+  fogCol.setRGB(lc[0] / 255 * br + 0.035, lc[1] / 255 * br + 0.03, lc[2] / 255 * br + 0.025, THREE.SRGBColorSpace);
+  scene.fog.color.copy(fogCol); scene.background = fogCol;
+  const dk = clamp((I - 0.9) / 0.25);
+  goldLine.color.copy(GOLD_HOT).lerp(INK, dk); edgeMat.color.copy(goldLine.color);
+  marks.forEach(m => m.mat.color.copy(goldLine.color));
+  scene.fog.density = 0.009;
+
+  // train cars along the track
+  train.forEach((car, k) => {
+    const uk = clamp(u - CAR_GAP[k] / LEN);
+    car.visible = !(uk > uA - 0.3 / LEN && uk < uB);
+    const fr = frameAt(uk);
+    car.position.copy(fr.p);
+    const m4 = new THREE.Matrix4().makeBasis(fr.t, fr.up, fr.s.clone().negate());
+    car.quaternion.setFromRotationMatrix(m4);
+  });
+  wheels.forEach(({ w, r }) => { w.rotation.z = -dist / r; });
+
+  // landmarks wake up as the train comes near
+  marks.forEach(mk => {
+    const near = 1 - smooth(clamp((Math.abs(f - mk.i) - 0.1) / 0.6));
+    mk.mat.opacity = 0.3 + near * 0.7;
+    mk.lamp.intensity = near * 40;
+    const k = Math.floor(((time * 0.09) % 1) * (mk.pts.length - 1));
+    mk.spark.position.copy(mk.pts[k]); mk.spark.visible = near > 0.05;
+  });
+
+  // the sea breathes
+  for (let k = 0; k < seaPos.count; k++) {
+    const x = seaBase[k * 3], z = seaBase[k * 3 + 2];
+    seaPos.array[k * 3 + 1] = Math.sin(x * 0.15 + time * 0.9) * 0.35 + Math.cos(z * 0.12 + time * 0.7) * 0.35;
+  }
+  seaPos.needsUpdate = true;
+  dust.rotation.y = time * 0.004;
+
+  // camera: blend the shot of this station into the next, holding near each station
+  const fr = frameAt(u);
+  const pk = placePlane(u, time);
+  if (pk > 0 && pk < 1) { fr.p = planePos.clone(); }
+  const j0 = Math.min(Math.floor(f), n - 1), j1 = Math.min(j0 + 1, n - 1);
+  const tb = smooth(clamp((f - j0 - 0.22) / 0.56));
+  shotPose(SHOTS[j0], fr, time, tmpA, tmpL);
+  shotPose(SHOTS[j1], fr, time, tmpB, tmpM);
+  tmpA.lerp(tmpB, tb); tmpL.lerp(tmpM, tb);
+  const ns = Math.round(f), mk = marks.find(m => m.i === ns);
+  if (mk) tmpL.lerp(mk.center, 0.5 * (1 - smooth(clamp(Math.abs(f - ns) / 0.5))));
+  // a slow drift so the picture is never still
+  if (!reduce) { tmpA.x += Math.sin(time * 0.3) * 0.25; tmpA.y += Math.sin(time * 0.23) * 0.18; }
+  if (first) { camPos.copy(tmpA); camLook.copy(tmpL); first = false; }
+  const k = reduce ? 1 : 0.08;
+  camPos.lerp(tmpA, k); camLook.lerp(tmpL, k);
+  camera.position.copy(camPos); camera.lookAt(camLook);
+
+  // only draw while the journey can be seen
+  const r = journey.getBoundingClientRect();
+  if (r.bottom > 0 && r.top < vh) composer.render();
+
+  const onPaper = scrollY >= teaching.offsetTop - header.offsetHeight || cards.some(cd => { const b = cd.getBoundingClientRect(); return b.top < header.offsetHeight && b.bottom > 0; });
+  header.classList.toggle("paper", onPaper);
+  document.body.classList.toggle("end", scrollY > top0 + span + vh * 0.2);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// rebuild station plates when the language changes
+new MutationObserver(() => buildSigns()).observe(root, { attributes: true, attributeFilter: ["data-lang"] });
