@@ -28,12 +28,12 @@ const SCENES = [
   { d: 5.5, img: 5, f: 0.55, z0: 1.028, z1: 1.083, x0: -0.6, x1: 0.6, y0: 0, y1: 0 },
   { d: 6.0, img: 6, f: 0.45, z0: 1.028, z1: 1.121, x0: 0, x1: 0, y0: 0.2, y1: 0 },
   { d: 5.5, img: 7, f: 0.5, z0: 1.110, z1: 1.033, x0: 0.2, x1: -0.2, y0: -0.2, y1: 0 },
-  { d: 6.0, img: 8, f: 0.5, z0: 1.028, z1: 1.099, x0: -0.2, x1: 0.2, y0: 0.4, y1: -0.4 },
+  { d: 6.0, img: 8, f: 0.4, z0: 1.028, z1: 1.099, x0: -0.2, x1: 0.2, y0: 0.4, y1: -0.4 },
   { d: 7.0, img: 9, f: 0.5, z0: 1.083, z1: 1.022, x0: 0.2, x1: -0.2, y0: 0, y1: 0 },
   { d: 7.0, img: 10, f: 0.5, z0: 1.022, z1: 1.077, x0: 0, x1: 0, y0: 0.4, y1: -0.2, last: true }
 ];
 let acc = 0; SCENES.forEach(s => { s.t0 = acc; acc += s.d; });
-const TOTAL = acc, XF = 1.0;   // transition: the old scene sinks into dark, then the new one rises
+const TOTAL = acc, XF = 0.65;   // transition: the old scene sinks into dark, then the new one rises
 
 const imgs = {}, deps = {}, tex = {};
 for (let i = 0; i <= 10; i++) {
