@@ -223,3 +223,5 @@ html.flat .cap::before{top:-28px;z-index:1}
 .film-link i{width:22px;height:22px;border-radius:50%;background:#D7FF3A;position:relative}
 .film-link i::after{content:"";position:absolute;left:8px;top:6px;border-left:8px solid #0A0A09;border-top:5px solid transparent;border-bottom:5px solid transparent}
 html.flat .film-link{display:none}
+html.flat .cap.prologue .title{white-space:nowrap}
+html.flat .top{background:rgba(10,10,9,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}

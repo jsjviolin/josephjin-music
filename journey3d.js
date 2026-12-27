@@ -64,7 +64,8 @@ st.forEach((s, i) => {
 // ---------- renderer ----------
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); }
-catch (e) { document.documentElement.classList.add("flat"); throw new Error("WebGL unavailable: showing the 2D page"); }
+catch (e) { document.documentElement.classList.add("flat"); console.info("WebGL unavailable: showing the 2D page"); }
+if (!renderer) await new Promise(() => {});   // 2D page: stop here quietly
 window.__j3d = true;
 renderer.setClearColor(0x0a0a09, 1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
