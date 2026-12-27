@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Joseph Jin | Violinist and Conductor</title>
-<meta name="claude:search" content="A cinematic scroll-story website for a violinist and conductor. As you scroll, a single golden line travels and changes shape, from a violin to a door, a clock, a music staff, a flight from Seoul to New York, a concert hall and a conductor's beat, followed by biographies, concert videos and a violin lesson inquiry form. English with a Korean toggle.">
+<meta name="claude:search" content="A cinematic scroll-story website for a violinist and conductor. Scrolling drives a small golden line-art train along one continuous railway, past stations that mark chapters of a musical life: a violin, a closed door, a clock, a music staff, a bridge across the sea to the New York skyline, a concert hall, a conductor's beat and a sunrise. Then biographies, concert videos and a violin lesson inquiry form. English with a Korean toggle.">
 <meta name="description" content="Joseph Jin, violinist and conductor in New York. Violin lessons for children, teens and adults, in person in New York and online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,15 +15,13 @@
 
 <div id="film" aria-hidden="true">
   <div class="light" id="light"></div>
-  <canvas id="thread"></canvas>
+  <canvas id="world"></canvas>
   <div class="vignette"></div>
   <div class="grain"></div>
 </div>
-<div class="letterbox top-bar" aria-hidden="true"></div>
-<div class="letterbox bottom-bar" aria-hidden="true"></div>
 
 <header class="top">
-  <a href="#prologue" class="mark">Joseph Jin</a>
+  <a href="#journey" class="mark">Joseph Jin</a>
   <nav class="top-nav">
     <a href="#violin"><span class="en">Violin</span><span class="ko">바이올린</span></a>
     <a href="#conducting"><span class="en">Conducting</span><span class="ko">지휘</span></a>
@@ -32,77 +30,80 @@
   </nav>
 </header>
 
-<div class="slate" id="slate" aria-hidden="true"><span id="slateNo"></span><i></i><span id="slateName"></span></div>
-
 <main>
-<!-- The story. Each scene names the shape the golden line takes (data-shape) and where it sits (data-box: x,y,size,alpha). -->
-<section class="scene" id="prologue" data-shape="point" data-box=".5,.66,.2,1" data-light="0.12,50,58,#3a2a1a" data-no="" data-cap-en="" data-cap-ko="" style="--len:150vh">
+<!-- The journey: one railway. Each .cap is a station: data-shape is the landmark drawn beside the track,
+     data-sign the station plate, data-light the colour of the light there. -->
+<section class="journey" id="journey">
   <div class="stage">
-    <div class="beat center">
+
+    <div class="cap prologue" data-shape="" data-sign-en="" data-sign-ko="" data-light="0.14,40,64,#3a2a1a">
       <h1 class="title">Joseph Jin<span class="ko-name">진요셉</span></h1>
       <p class="roles"><span class="en">Violinist &middot; Conductor &middot; Teacher</span><span class="ko">바이올리니스트 &middot; 지휘자 &middot; 교육자</span></p>
+      <p class="cue"><span class="en">Scroll to ride along</span><span class="ko">스크롤하면 기차가 출발합니다</span></p>
     </div>
-    <p class="cue"><span class="en">Scroll to begin</span><span class="ko">스크롤하여 시작</span><i></i></p>
-  </div>
-</section>
 
-<section class="scene" id="gift" data-shape="violin" data-box=".7,.5,.78,1" data-light="0.24,70,50,#6b4a28" data-no="I" data-cap-en="The Gift" data-cap-ko="선물" style="--len:170vh">
-  <div class="stage"><div class="beat left">
-    <p class="place"><span class="en">Seoul &middot; Age ten</span><span class="ko">서울 &middot; 열 살</span></p>
-    <h2 class="line"><span class="en">It began with a gift.</span><span class="ko">시작은 선물이었습니다.</span></h2>
-    <p class="prose"><span class="en">A deacon at his church placed a violin in his hands.</span><span class="ko">교회 집사님이 바이올린 한 대를 선물해 주셨습니다.</span></p>
-  </div></div>
-</section>
+    <div class="cap" data-shape="violin" data-sign-en="Seoul" data-sign-ko="서울" data-light="0.26,50,52,#6b4a28">
+      <p class="place"><span class="en">Chapter I &middot; Age ten</span><span class="ko">제1장 &middot; 열 살</span></p>
+      <h2 class="line"><span class="en">It began with a gift.</span><span class="ko">시작은 선물이었습니다.</span></h2>
+      <p class="prose"><span class="en">A deacon at his church placed a violin in his hands.</span><span class="ko">교회 집사님이 바이올린 한 대를 선물해 주셨습니다.</span></p>
+    </div>
 
-<section class="scene" id="door" data-shape="door" data-box=".3,.52,.72,1" data-light="0.12,30,50,#2b3340" data-no="II" data-cap-en="The Closed Door" data-cap-ko="닫힌 문" style="--len:180vh">
-  <div class="stage">
-    <div class="beat right">
+    <div class="cap" data-shape="door" data-sign-en="Arts School" data-sign-ko="예술학교" data-light="0.14,50,52,#2b3340">
+      <p class="place"><span class="en">Chapter II</span><span class="ko">제2장</span></p>
       <h2 class="line"><span class="en">The first door stayed closed.</span><span class="ko">첫 번째 문은 열리지 않았습니다.</span></h2>
-      <p class="prose"><span class="en">Not admitted to arts middle school.</span><span class="ko">예술중학교 입시에서 떨어졌습니다.</span></p>
+      <p class="prose"><span class="en">Not admitted to arts middle school, he found another way: qualification exams on his own, then Seoul Arts High School, a year early.</span><span class="ko">예술중학교 입시에서 떨어졌지만, 검정고시로 길을 찾아 한 해 일찍 서울예술고등학교에 들어갔습니다.</span></p>
     </div>
-    <div class="beat right late">
-      <h2 class="line"><span class="en">So he found another way.</span><span class="ko">그래서 다른 길을 찾았습니다.</span></h2>
-      <p class="prose"><span class="en">Qualification exams on his own, then Seoul Arts High School, a year early.</span><span class="ko">검정고시를 거쳐, 한 해 일찍 서울예술고등학교로.</span></p>
+
+    <div class="cap" data-shape="clock" data-sign-en="One More Year" data-sign-ko="다시, 한 해" data-light="0.22,50,52,#3d3a30">
+      <p class="place"><span class="en">Chapter III</span><span class="ko">제3장</span></p>
+      <h2 class="line"><span class="en">One more year.</span><span class="ko">다시, 한 해.</span></h2>
+      <p class="prose"><span class="en">A second try for Seoul National University. The hardest year became the year he grew the most.</span><span class="ko">서울대학교 재수. 가장 어려웠던 한 해가 가장 크게 자란 한 해가 되었습니다.</span></p>
     </div>
-  </div>
-</section>
 
-<section class="scene" id="year" data-shape="clock" data-box=".7,.5,.62,1" data-light="0.2,70,48,#3d3a30" data-no="III" data-cap-en="Another Year" data-cap-ko="다시, 한 해" style="--len:160vh">
-  <div class="stage"><div class="beat left">
-    <h2 class="line"><span class="en">One more year.</span><span class="ko">다시, 한 해.</span></h2>
-    <p class="prose"><span class="en">A second try for Seoul National University. The hardest year became the year he grew the most.</span><span class="ko">서울대학교 재수. 가장 어려웠던 한 해가 가장 크게 자란 한 해가 되었습니다.</span></p>
-  </div></div>
-</section>
+    <div class="cap" data-shape="staff" data-sign-en="SNU" data-sign-ko="서울대학교" data-light="0.38,50,50,#7a5a34">
+      <p class="place"><span class="en">Chapter IV &middot; Seoul National University</span><span class="ko">제4장 &middot; 서울대학교</span></p>
+      <h2 class="line"><span class="en">A teacher, and a hard climb.</span><span class="ko">스승, 그리고 가파른 오르막.</span></h2>
+      <p class="prose"><span class="en">Studied with Young Uck Kim. Concertmaster of the SNU Orchestra and the Ministry of National Defense Military Band Orchestra.</span><span class="ko">김영욱 교수 사사. 서울대학교 오케스트라, 국방부 군악대 오케스트라 악장.</span></p>
+    </div>
 
-<section class="scene" id="teacher" data-shape="staff" data-box=".66,.5,.8,1" data-light="0.36,66,46,#7a5a34" data-no="IV" data-cap-en="The Teacher" data-cap-ko="스승" style="--len:170vh">
-  <div class="stage"><div class="beat left">
-    <p class="place"><span class="en">Seoul National University</span><span class="ko">서울대학교</span></p>
-    <h2 class="line"><span class="en">A teacher, and a hard climb.</span><span class="ko">스승, 그리고 가파른 오르막.</span></h2>
-    <p class="prose"><span class="en">Studied with Young Uck Kim. Concertmaster of the SNU Orchestra and the Ministry of National Defense Military Band Orchestra.</span><span class="ko">김영욱 교수 사사. 서울대학교 오케스트라, 국방부 군악대 오케스트라 악장.</span></p>
-  </div></div>
-</section>
+    <div class="cap" data-shape="" data-sign-en="" data-sign-ko="" data-sea="1" data-light="0.3,50,46,#4a5560">
+      <h2 class="line soft"><span class="en">Across the sea.</span><span class="ko">바다를 건너.</span></h2>
+    </div>
 
-<section class="scene" id="newyork" data-shape="flight" data-box=".5,.64,.95,1" data-light="0.58,72,40,#b08a52" data-no="V" data-cap-en="New York" data-cap-ko="뉴욕" style="--len:200vh">
-  <div class="stage">
-    <div class="beat upper">
+    <div class="cap" data-shape="skyline" data-sign-en="New York" data-sign-ko="뉴욕" data-light="0.6,50,44,#b08a52">
+      <p class="place"><span class="en">Chapter V &middot; Mannes School of Music</span><span class="ko">제5장 &middot; 매네스 음대</span></p>
       <h2 class="line"><span class="en">Then, New York.</span><span class="ko">그리고, 뉴욕.</span></h2>
-      <p class="prose"><span class="en">Mannes School of Music with Stefan Jackiw: Master of Music, Professional Studies Diploma, four years as concertmaster.</span><span class="ko">매네스 음대, Stefan Jackiw 사사. 석사와 연주자과정(PSD), 4년간 매네스 오케스트라 악장.</span></p>
+      <p class="prose"><span class="en">With Stefan Jackiw: Master of Music, Professional Studies Diploma, and four years as concertmaster of the Mannes Orchestra.</span><span class="ko">Stefan Jackiw 사사. 석사와 연주자과정(PSD), 4년간 매네스 오케스트라 악장.</span></p>
     </div>
+
+    <div class="cap" data-shape="hall" data-sign-en="The Stage" data-sign-ko="무대" data-light="0.78,50,44,#c49a5e">
+      <p class="place"><span class="en">Stages</span><span class="ko">연주 무대</span></p>
+      <p class="halls">Carnegie Hall &middot; Lincoln Center &middot; Alice Tully Hall &middot; <span class="en">Seoul Arts Center &middot; Lotte Concert Hall &middot; Suntory Hall</span><span class="ko">예술의전당 &middot; 롯데콘서트홀 &middot; 산토리홀</span></p>
+    </div>
+
+    <div class="cap" data-shape="star" data-sign-en="" data-sign-ko="" data-light="0.1,50,40,#1d2230">
+      <p class="place"><span class="en">Chapter VI</span><span class="ko">제6장</span></p>
+      <h2 class="line"><span class="en">There was always another dream.</span><span class="ko">마음속에는 늘 또 하나의 꿈이 있었습니다.</span></h2>
+      <p class="prose"><span class="en">Since childhood, he had wanted to conduct. For years, the chance never came.</span><span class="ko">어릴 때부터 꿈꿔 온 지휘. 오랫동안 기회는 오지 않았습니다.</span></p>
+    </div>
+
+    <div class="cap" data-shape="beat" data-sign-en="Roslyn" data-sign-ko="로즐린" data-light="0.82,50,46,#c9a46a">
+      <p class="place"><span class="en">Chapter VII &middot; 2022</span><span class="ko">제7장 &middot; 2022</span></p>
+      <h2 class="line"><span class="en">In America, the dream began.</span><span class="ko">미국에서, 꿈이 시작되었습니다.</span></h2>
+      <p class="prose"><span class="en">Conductor of the Gloria Choir at Roslyn Korean Church. On December 20, 2026, he conducted the 5th Roslyn Christmas Concert, <em>A Strange Land, A Holy Night</em>.</span><span class="ko">로즐린한인교회 글로리아 찬양대 지휘자. 2026년 12월 20일, 제5회 로즐린 크리스마스 콘서트 「낯선 땅, 거룩한 밤」을 지휘했습니다.</span></p>
+    </div>
+
+    <div class="cap coda" data-shape="sunrise" data-sign-en="" data-sign-ko="" data-light="1.15,50,62,#efdcb4">
+      <p class="quote en">&ldquo;To learn about life through music, and to let my life become music.&rdquo;</p>
+      <p class="quote ko">&ldquo;음악을 통해 삶을 배우고, 나의 삶이 음악이 되는 것.&rdquo;</p>
+      <p class="quote-sub"><span class="en">Whatever life brings, to overcome it with music, to enjoy it, and to savor it.</span><span class="ko">우리 삶에서 겪는 모든 것을 음악과 함께 이겨내며, 즐기며, 향유하는 삶.</span></p>
+      <p class="cite">Joseph Jin</p>
+    </div>
+
+    <nav class="route" id="route" aria-label="Stations"><i class="route-line"></i><i class="route-fill" id="routeFill"></i></nav>
   </div>
 </section>
 
-<section class="scene" id="stages" data-shape="hall" data-box=".5,.68,.78,1" data-light="0.75,50,44,#c49a5e" data-no="V" data-cap-en="Stages" data-cap-ko="무대" style="--len:160vh">
-  <div class="stage">
-    <div class="beat center halls-beat">
-      <ul class="halls">
-        <li>Carnegie Hall</li><li>Lincoln Center</li><li>Alice Tully Hall</li>
-        <li><span class="en">Seoul Arts Center</span><span class="ko">예술의전당</span></li>
-        <li><span class="en">Lotte Concert Hall</span><span class="ko">롯데콘서트홀</span></li>
-        <li><span class="en">Suntory Hall</span><span class="ko">산토리홀</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
 <section class="card-section" id="violin">
   <div class="card">
     <p class="eyebrow"><span class="en">The Violinist</span><span class="ko">바이올리니스트</span></p>
@@ -114,28 +115,6 @@
   </div>
 </section>
 
-<section class="scene" id="dream" data-shape="dream" data-box=".5,.62,.6,1" data-light="0.08,50,62,#1d2230" data-no="VI" data-cap-en="The Dream" data-cap-ko="오래된 꿈" style="--len:160vh">
-  <div class="stage"><div class="beat center">
-    <h2 class="line"><span class="en">There was always another dream.</span><span class="ko">마음속에는 늘 또 하나의 꿈이 있었습니다.</span></h2>
-    <p class="prose"><span class="en">Since childhood, he had wanted to conduct. For years, the chance never came.</span><span class="ko">어릴 때부터 꿈꿔 온 지휘. 오랫동안 기회는 오지 않았습니다.</span></p>
-  </div></div>
-</section>
-
-<section class="scene" id="baton" data-shape="beat" data-box=".68,.5,.7,1" data-light="0.8,64,44,#c9a46a" data-no="VII" data-cap-en="The Baton" data-cap-ko="지휘봉" style="--len:210vh">
-  <div class="stage">
-    <video class="bg-video" src="assets/video/rejoice-loop.mp4" poster="assets/img/rejoice-wide.jpg" muted loop playsinline preload="metadata"></video>
-    <div class="beat left">
-      <p class="place"><span class="en">Roslyn &middot; 2022</span><span class="ko">로즐린 &middot; 2022</span></p>
-      <h2 class="line"><span class="en">In America, the dream began.</span><span class="ko">미국에서, 꿈이 시작되었습니다.</span></h2>
-      <p class="prose"><span class="en">Conductor of the Gloria Choir at Roslyn Korean Church.</span><span class="ko">로즐린한인교회 글로리아 찬양대 지휘자.</span></p>
-    </div>
-    <div class="beat left late">
-      <p class="place"><span class="en">December 20, 2026</span><span class="ko">2026년 12월 20일</span></p>
-      <h2 class="line"><span class="en">A Strange Land, A Holy Night</span><span class="ko">「낯선 땅, 거룩한 밤」</span></h2>
-      <p class="prose"><span class="en">He conducted the 5th Roslyn Christmas Concert.</span><span class="ko">제5회 로즐린 크리스마스 콘서트를 지휘했습니다.</span></p>
-    </div>
-  </div>
-</section>
 <section class="card-section" id="conducting">
   <div class="card wide">
     <p class="eyebrow"><span class="en">The Conductor</span><span class="ko">지휘자</span></p>
@@ -156,17 +135,6 @@
     </div>
   </div>
 </section>
-<section class="scene" id="coda" data-shape="sunrise" data-box=".5,.78,.9,1" data-light="1.15,50,70,#efdcb4" data-no="VIII" data-cap-en="Coda" data-cap-ko="코다" style="--len:170vh">
-  <div class="stage">
-    <blockquote class="beat center quote">
-      <p class="en">&ldquo;To learn about life through music, and to let my life become music.&rdquo;</p>
-      <p class="ko">&ldquo;음악을 통해 삶을 배우고, 나의 삶이 음악이 되는 것.&rdquo;</p>
-      <p class="quote-sub"><span class="en">Whatever life brings, to overcome it with music, to enjoy it, and to savor it.</span><span class="ko">우리 삶에서 겪는 모든 것을 음악과 함께 이겨내며, 즐기며, 향유하는 삶.</span></p>
-      <cite>Joseph Jin</cite>
-    </blockquote>
-  </div>
-</section>
-
 <section class="teaching" id="teaching">
   <div class="teach-intro">
     <p class="eyebrow"><span class="en">Violin Lessons</span><span class="ko">바이올린 레슨</span></p>
