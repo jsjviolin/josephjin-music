@@ -193,3 +193,5 @@ body[data-mode="film"] #violin{margin-top:0;padding-top:14vh}
 body[data-mode="film"] .cap{z-index:2}
 body[data-mode="film"] .cap{background:rgba(8,10,8,.62)}
 body[data-mode="film"] .light,body[data-mode="film"] .grain{display:none}
+.fx-layer{position:absolute;inset:0;pointer-events:none}
+@media (min-width:861px){body[data-mode="film"] .cap{top:auto;bottom:11vh}}
