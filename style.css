@@ -68,9 +68,10 @@ html[data-lang="ko"] .quote-sub{font-family:"Noto Serif KR",serif;font-style:nor
 .route{position:absolute;left:50%;bottom:4.5vh;transform:translateX(-50%);width:min(980px,86vw);height:44px}
 .route-line,.route-fill{position:absolute;left:0;top:10px;height:1px;background:rgba(214,190,144,.28);width:100%}
 .route-fill{background:var(--gold-soft);width:var(--rf,0%)}
-.route button{position:absolute;top:0;transform:translateX(-50%);background:none;border:0;cursor:pointer;color:var(--stone);font:inherit;font-family:var(--serif);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 4px;min-width:44px;min-height:44px;transition:color .3s}
+.route button{position:absolute;top:0;transform:translateX(-50%);background:none;border:0;cursor:pointer;color:#B9AE9C;font:inherit;font-family:var(--serif);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 4px;min-width:44px;min-height:44px;transition:color .3s}
 .route button::before{content:"";width:7px;height:7px;border-radius:50%;border:1px solid currentColor;background:var(--night);margin-top:3px;transition:background .3s}
-.route button.on{color:var(--gold-soft)}
+.route button.on{color:#E9CF97}
+.halls .h{white-space:nowrap}
 .route button.on::before{background:var(--gold-soft)}
 .route button:hover,.route button:focus-visible{color:var(--ivory);outline:none}
 body.end .route{opacity:.0;pointer-events:none}
@@ -123,6 +124,9 @@ html[data-lang="ko"] .teaching h2{font-family:"Noto Serif KR",serif;font-size:cl
   .cap{top:8vh;padding:20px 22px 18px}
   .cap.prologue{top:20vh}
   .route button span{display:none}
+  .route button{min-width:32px;min-height:40px}
+  .route button::before{width:10px;height:10px}
+  .route button.here span{display:block;position:absolute;top:-22px;white-space:nowrap;font-size:12px;color:#E9CF97}
   .prose{font-size:15px}
   .films{grid-template-columns:minmax(0,1fr)}
   .teaching{grid-template-columns:minmax(0,1fr)}

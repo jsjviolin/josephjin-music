@@ -372,11 +372,13 @@ const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpL = new THREE.V
 function shotPose(shot, fr, time, outPos, outLook) {
   if (shot.orbit) {
     const a = time * 0.18;
-    outPos.copy(fr.p).addScaledVector(fr.s, Math.cos(a) * shot.orbit).addScaledVector(fr.t, Math.sin(a) * shot.orbit).addScaledVector(UP, shot.u);
+    const Mo = mobileQ.matches ? 1.5 : 1;
+    outPos.copy(fr.p).addScaledVector(fr.s, Math.cos(a) * shot.orbit * Mo).addScaledVector(fr.t, Math.sin(a) * shot.orbit * Mo).addScaledVector(UP, shot.u * Mo);
     outLook.copy(fr.p).addScaledVector(UP, 0.8);
     return;
   }
-  outPos.copy(fr.p).addScaledVector(fr.s, shot.s).addScaledVector(UP, shot.u).addScaledVector(fr.t, -shot.b);
+  const M = mobileQ.matches ? 1.55 : 1;
+  outPos.copy(fr.p).addScaledVector(fr.s, shot.s * M).addScaledVector(UP, shot.u * M).addScaledVector(fr.t, -shot.b * M);
   outLook.copy(fr.p).addScaledVector(fr.t, shot.la).addScaledVector(UP, 0.8 + (shot.ly || 0));
 }
 
@@ -420,7 +422,7 @@ function tick(now) {
     s.el.style.opacity = o.toFixed(3);
     s.el.style.transform = `translateX(-50%) translateY(${(o < 1 ? (f - i) * -24 : 0).toFixed(1)}px)`;
     s.el.style.visibility = o < 0.01 ? "hidden" : "visible";
-    if (s.btn) s.btn.classList.toggle("on", f >= i - 0.5);
+    if (s.btn) { s.btn.classList.toggle("on", f >= i - 0.5); s.btn.classList.toggle("here", Math.abs(f - i) < 0.5); }
   });
   routeFill.style.setProperty("--rf", (q * 100).toFixed(2) + "%");
 
@@ -492,7 +494,7 @@ function tick(now) {
   const r = journey.getBoundingClientRect();
   if (r.bottom > 0 && r.top < vh) composer.render();
 
-  const onPaper = scrollY >= teaching.offsetTop - header.offsetHeight || cards.some(cd => { const b = cd.getBoundingClientRect(); return b.top < header.offsetHeight && b.bottom > 0; });
+  const onPaper = f > n - 1.5 && scrollY <= top0 + span + vh || scrollY >= teaching.offsetTop - header.offsetHeight || cards.some(cd => { const b = cd.getBoundingClientRect(); return b.top < header.offsetHeight && b.bottom > 0; });
   header.classList.toggle("paper", onPaper);
   document.body.classList.toggle("end", scrollY > top0 + span + vh * 0.2);
   requestAnimationFrame(tick);
