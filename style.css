@@ -74,6 +74,9 @@ html[data-lang="ko"] .quote-sub{font-family:"Noto Serif KR",serif;font-style:nor
 .halls .h{white-space:nowrap}
 .route button.on::before{background:var(--gold-soft)}
 .route button:hover,.route button:focus-visible{color:var(--ivory);outline:none}
+.skip{position:absolute;right:28px;bottom:calc(4.5vh + 56px);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#B9AE9C;text-decoration:none;border-bottom:1px solid rgba(185,174,156,.4);padding-bottom:2px;transition:color .3s,opacity .4s}
+.skip:hover,.skip:focus-visible{color:#E9CF97;outline:none}
+body.end .skip{opacity:0;pointer-events:none}
 body.end .route{opacity:.0;pointer-events:none}
 .route{transition:opacity .4s}
 
