@@ -152,3 +152,31 @@ html[data-lang="ko"] .teaching h2{font-family:"Noto Serif KR",serif;font-size:cl
 .cap .quote{color:#FFFFFF}
 .card{border:1px solid #232320}
 .inquiry input,.inquiry select,.inquiry textarea{background:#0E0E0D}
+
+/* ---- film version: plays by itself, then hands over to scrolling ---- */
+html.locked,html.locked body{overflow:hidden;height:100%}
+body[data-mode="film"] .route{display:none}
+body[data-mode="film"] .stage::before,body[data-mode="film"] .stage::after{content:"";position:absolute;left:0;right:0;height:7vh;background:#000;z-index:3;transition:height 1.2s ease}
+body[data-mode="film"] .stage::before{top:0}
+body[data-mode="film"] .stage::after{bottom:0}
+body.film-done .stage::before,body.film-done .stage::after{height:0}
+body[data-mode="film"] .cap{top:12vh}
+.film-ui{position:absolute;right:28px;bottom:calc(7vh + 18px);z-index:4;display:flex;gap:10px}
+.film-btn{font:inherit;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#A3A39A;background:rgba(10,10,9,.6);border:1px solid #2E2E2B;border-radius:999px;padding:9px 16px;cursor:pointer;transition:color .3s,border-color .3s}
+.film-btn:hover,.film-btn:focus-visible{color:#D7FF3A;border-color:#D7FF3A;outline:none}
+#replayFilm{display:none}
+body.film-done #skipFilm{display:none}
+body.film-done #replayFilm{display:inline-block}
+.film-bar{position:absolute;left:0;bottom:7vh;height:2px;width:var(--fp,0%);background:#D7FF3A;z-index:4;box-shadow:0 0 12px rgba(215,255,58,.6);transition:opacity .6s}
+body.film-done .film-bar{opacity:0}
+.scroll-cue{position:absolute;left:50%;bottom:calc(7vh + 22px);transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#D7FF3A;text-decoration:none;opacity:0;pointer-events:none;transition:opacity 1s}
+.scroll-cue.show{opacity:1;pointer-events:auto}
+.scroll-cue i{display:block;width:1px;height:38px;background:linear-gradient(#D7FF3A,transparent);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+body.end .film-ui,body.end .scroll-cue{opacity:0;pointer-events:none}
+@media (max-width:860px){
+  .film-ui{right:14px}
+  body[data-mode="film"] .stage::before,body[data-mode="film"] .stage::after{height:5vh}
+  .film-bar{bottom:5vh}
+}
+body[data-mode="film"] #violin{margin-top:0;padding-top:14vh}

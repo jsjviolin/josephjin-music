@@ -507,10 +507,13 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 let first = true;
 const fogCol = new THREE.Color();
 
+let lastNow = 0;
 function tick(now) {
   const time = now / 1000;
+  const dt = Math.min(0.1, lastNow ? (now - lastNow) / 1000 : 1 / 60); lastNow = now;
+  const ease = r => 1 - Math.pow(1 - r, dt * 60);   // the same feel at any frame rate
   const target = scrollY;
-  cur = reduce ? target : cur + (target - cur) * 0.12;
+  cur = reduce ? target : cur + (target - cur) * ease(0.12);
   if (Math.abs(target - cur) < 0.4) cur = target;
   let q = clamp((cur - top0) / span);
   if (FILM) q = filmQ(now);
@@ -596,7 +599,7 @@ function tick(now) {
   // a slow drift so the picture is never still
   if (!reduce) { tmpA.x += Math.sin(time * 0.3) * 0.25; tmpA.y += Math.sin(time * 0.23) * 0.18; }
   if (first) { camPos.copy(tmpA); camLook.copy(tmpL); first = false; }
-  const k = reduce ? 1 : 0.14;
+  const k = reduce ? 1 : ease(0.14);
   camPos.lerp(tmpA, k); camLook.lerp(tmpL, k);
   camera.position.copy(camPos); camera.lookAt(camLook);
   placeFrames(f, time);

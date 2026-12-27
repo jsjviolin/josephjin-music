@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joseph Jin | Violinist and Conductor</title>
+<meta name="claude:search" content="Film version of Joseph Jin's website: a one-minute self-playing 3D film of his life in music (a gift at ten, Seoul Arts High School, Seoul National University, the flight to New York, the stages, the dream of conducting, Roslyn), in black and Baton green; when it ends a scroll cue leads to his biographies, videos, photos and lesson inquiry.">
+<meta name="description" content="Joseph Jin, violinist and conductor in New York. Violin lessons for children, teens and adults, in person in New York and online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&family=Noto+Serif+KR:wght@300;400&family=Noto+Sans+KR:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="film">
+
+<div id="film" aria-hidden="true">
+  <div class="light" id="light"></div>
+  <canvas id="world"></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+</div>
+
+<header class="top">
+  <a href="#journey" class="mark">Joseph Jin</a>
+  <nav class="top-nav">
+    <a href="#violin"><span class="en">Violin</span><span class="ko">바이올린</span></a>
+    <a href="#conducting"><span class="en">Conducting</span><span class="ko">지휘</span></a>
+    <a href="#teaching"><span class="en">Lessons</span><span class="ko">레슨</span></a>
+    <button id="lang" class="lang" aria-label="Switch language"><span class="en">한국어</span><span class="ko">English</span></button>
+  </nav>
+</header>
+
+<main>
+<!-- The journey: one railway. Each .cap is a station: data-shape is the landmark drawn beside the track,
+     data-sign the station plate, data-light the colour of the light there. -->
+<section class="journey" id="journey">
+  <div class="stage">
+
+    <div class="cap prologue" data-shape="" data-sign-en="" data-sign-ko="" data-light="0.14,40,64,#1c2410">
+      <h1 class="title">Joseph Jin<span class="ko-name">진요셉</span></h1>
+      <p class="roles"><span class="en">Violinist &middot; Conductor &middot; Teacher</span><span class="ko">바이올리니스트 &middot; 지휘자 &middot; 교육자</span></p>
+      <p class="cue"><span class="en">A short film</span><span class="ko">짧은 영화 한 편</span></p>
+    </div>
+
+    <div class="cap" data-shape="violin" data-sign-en="Seoul" data-sign-ko="서울" data-light="0.26,50,52,#1e2a12">
+      <p class="place"><span class="en">Chapter I &middot; Age ten</span><span class="ko">제1장 &middot; 열 살</span></p>
+      <h2 class="line"><span class="en">It began with a gift.</span><span class="ko">시작은 선물이었습니다.</span></h2>
+      <p class="prose"><span class="en">A deacon at his church placed a violin in his hands.</span><span class="ko">교회 집사님이 바이올린 한 대를 선물해 주셨습니다.</span></p>
+    </div>
+
+    <div class="cap" data-shape="door" data-sign-en="Arts School" data-sign-ko="예술학교" data-light="0.14,50,52,#141a14">
+      <p class="place"><span class="en">Chapter II</span><span class="ko">제2장</span></p>
+      <h2 class="line"><span class="en">The first door stayed closed.</span><span class="ko">첫 번째 문은 열리지 않았습니다.</span></h2>
+      <p class="prose"><span class="en">Not admitted to arts middle school, he took the qualification exams and entered Seoul Arts High School a year early.</span><span class="ko">예중 입시에 떨어졌지만, 검정고시로 한 해 일찍 서울예고에 들어갔습니다.</span></p>
+    </div>
+
+    <div class="cap" data-shape="clock" data-sign-en="One More Year" data-sign-ko="다시, 한 해" data-light="0.22,50,52,#1a2014">
+      <p class="place"><span class="en">Chapter III</span><span class="ko">제3장</span></p>
+      <h2 class="line"><span class="en">One more year.</span><span class="ko">다시, 한 해.</span></h2>
+      <p class="prose"><span class="en">A second try for Seoul National University. The hardest year, and the one he grew most.</span><span class="ko">서울대 재수. 가장 힘들었고, 가장 크게 자란 한 해.</span></p>
+    </div>
+
+    <div class="cap" data-shape="staff" data-sign-en="SNU" data-sign-ko="서울대학교" data-light="0.38,50,50,#26341a">
+      <p class="place"><span class="en">Chapter IV</span><span class="ko">제4장</span></p>
+      <h2 class="line"><span class="en">A teacher, and a hard climb.</span><span class="ko">스승, 그리고 가파른 오르막.</span></h2>
+      <p class="prose"><span class="en">With Young Uck Kim. Concertmaster of the SNU Orchestra.</span><span class="ko">김영욱 교수 사사. 서울대 오케스트라 악장.</span></p>
+    </div>
+
+    <div class="cap" data-shape="" data-sign-en="" data-sign-ko="" data-sea="1" data-light="0.3,50,46,#152018">
+      <h2 class="line soft"><span class="en">Across the sea, by air.</span><span class="ko">바다 건너, 하늘길로.</span></h2>
+    </div>
+
+    <div class="cap" data-shape="skyline" data-sign-en="New York" data-sign-ko="뉴욕" data-light="0.6,50,44,#26341a">
+      <p class="place"><span class="en">Chapter V &middot; Mannes</span><span class="ko">제5장 &middot; 매네스 음대</span></p>
+      <h2 class="line"><span class="en">Then, New York.</span><span class="ko">그리고, 뉴욕.</span></h2>
+      <p class="prose"><span class="en">With Stefan Jackiw. Master&rsquo;s, Professional Studies Diploma, four years as concertmaster.</span><span class="ko">Stefan Jackiw 사사. 석사와 연주자과정, 4년간 악장.</span></p>
+    </div>
+
+    <div class="cap" data-shape="hall" data-sign-en="The Stage" data-sign-ko="무대" data-light="0.78,50,44,#2c3c1c">
+      <p class="place"><span class="en">Stages</span><span class="ko">연주 무대</span></p>
+      <p class="halls"><span class="h">Carnegie Hall</span> &middot; <span class="h">Lincoln Center</span> &middot; <span class="h">Alice Tully Hall</span> &middot; <span class="en"><span class="h">Seoul Arts Center</span> &middot; <span class="h">Lotte Concert Hall</span> &middot; <span class="h">Suntory Hall</span></span><span class="ko"><span class="h">예술의전당</span> &middot; <span class="h">롯데콘서트홀</span> &middot; <span class="h">산토리홀</span></span></p>
+    </div>
+
+    <div class="cap" data-shape="star" data-sign-en="" data-sign-ko="" data-light="0.1,50,40,#121812">
+      <p class="place"><span class="en">Chapter VI</span><span class="ko">제6장</span></p>
+      <h2 class="line"><span class="en">There was always another dream.</span><span class="ko">마음속에는 늘 또 하나의 꿈이 있었습니다.</span></h2>
+      <p class="prose"><span class="en">Since childhood, he had wanted to conduct. The chance never came.</span><span class="ko">어릴 때부터 꿈꿔 온 지휘. 기회는 오지 않았습니다.</span></p>
+    </div>
+
+    <div class="cap" data-shape="beat" data-sign-en="Roslyn" data-sign-ko="로즐린" data-light="0.8,50,46,#2a3a1a">
+      <p class="place"><span class="en">Chapter VII</span><span class="ko">제7장</span></p>
+      <h2 class="line"><span class="en">In America, the dream began.</span><span class="ko">미국에서, 꿈이 시작되었습니다.</span></h2>
+      <p class="prose"><span class="en">Conductor of the Gloria Choir at Roslyn Korean Church, since 2022.</span><span class="ko">2022년부터 로즐린한인교회 글로리아 찬양대 지휘자.</span></p>
+    </div>
+
+    <div class="cap coda" data-shape="sunrise" data-sign-en="" data-sign-ko="" data-light="0.8,50,62,#3a5222">
+      <p class="quote en">&ldquo;To learn about life through music, and to let my life become music.&rdquo;</p>
+      <p class="quote ko">&ldquo;음악을 통해 삶을 배우고, 나의 삶이 음악이 되는 것.&rdquo;</p>
+      <p class="quote-sub"><span class="en">Whatever life brings, to overcome it with music, to enjoy it, and to savor it.</span><span class="ko">우리 삶에서 겪는 모든 것을 음악과 함께 이겨내며, 즐기며, 향유하는 삶.</span></p>
+      <p class="cite">Joseph Jin</p>
+      <a class="cta" href="#violin"><span class="en">Continue</span><span class="ko">계속 보기</span></a>
+    </div>
+
+    <div class="film-ui">
+      <button type="button" class="film-btn" id="skipFilm"><span class="en">Skip film</span><span class="ko">영상 건너뛰기</span></button>
+      <button type="button" class="film-btn" id="replayFilm"><span class="en">Replay</span><span class="ko">다시 보기</span></button>
+    </div>
+    <div class="film-bar" id="filmBar"></div>
+    <a class="scroll-cue" id="scrollCue" href="#violin"><span class="en">Scroll to continue</span><span class="ko">스크롤하여 계속</span><i></i></a>
+    <nav class="route" id="route" aria-hidden="true"><div class="route-line"></div><div class="route-fill" id="routeFill"></div></nav>
+  </div>
+</section>
+
+<section class="card-section" id="violin">
+  <div class="card">
+    <p class="eyebrow"><span class="en">The Violinist</span><span class="ko">바이올리니스트</span></p>
+    <h3><span class="en">Violin Biography</span><span class="ko">바이올린 약력</span></h3>
+    <div class="bio">
+      <p class="en">Joseph Jin is a Korean violinist based in New York. A graduate of Seoul Arts High School, he studied with Young Uck Kim at Seoul National University (B.M., 2019), serving as concertmaster of the SNU Orchestra and of the Ministry of National Defense Military Band Orchestra. In New York he completed the Master of Music and the Professional Studies Diploma at the Mannes School of Music under Stefan Jackiw, and served as concertmaster of the Mannes Orchestra for four years. He has performed at Carnegie Hall, Lincoln Center, Alice Tully Hall, Seoul Arts Center, Lotte Concert Hall and Suntory Hall. He is a member of the Menuha Ensemble, which serves in Korea and the United States.</p>
+      <p class="ko">바이올리니스트 진요셉은 뉴욕에서 활동하고 있습니다. 서울예술고등학교를 거쳐 서울대학교 음악대학에서 김영욱 교수를 사사하며 졸업했습니다(2019). 서울대학교 오케스트라와 국방부 군악대 오케스트라의 악장을 지냈습니다. 도미 후 매네스 음대(Mannes School of Music)에서 Stefan Jackiw를 사사하며 석사와 연주자과정(PSD)을 마쳤고, 매네스 오케스트라 악장을 4년간 맡았습니다. 카네기홀, 링컨센터, 앨리스 털리 홀, 예술의전당, 롯데콘서트홀, 산토리홀 등에서 연주했으며, 한국과 미국에서 사역하는 메누하 앙상블의 단원으로 활동하고 있습니다.</p>
+    </div>
+    <figure class="photo-one"><img src="assets/photos/carnegie.jpg" alt="Joseph Jin backstage at Carnegie Hall" loading="lazy" width="1200" height="1600"><figcaption>Carnegie Hall</figcaption></figure>
+  </div>
+</section>
+
+<section class="card-section" id="conducting">
+  <div class="card wide">
+    <p class="eyebrow"><span class="en">The Conductor</span><span class="ko">지휘자</span></p>
+    <h3><span class="en">Conducting Biography</span><span class="ko">지휘 약력</span></h3>
+    <div class="bio">
+      <p class="en">Joseph Jin has been conductor of the Gloria Choir at Roslyn Korean Church since 2022. In December 2026 he conducted the 5th Roslyn Christmas Concert, <em>A Strange Land, A Holy Night</em>. Since 2025 he has been part of the Amus&eacute; Ensemble, with whom he conducted Beethoven&rsquo;s &ldquo;Choral&rdquo; in November 2026. His years as concertmaster, in Seoul and in New York, shape the way he leads, from inside the orchestra.</p>
+      <p class="ko">2022년부터 로즐린한인교회 글로리아 찬양대 지휘자로 활동하고 있습니다. 2026년 12월 제5회 로즐린 크리스마스 콘서트 「낯선 땅, 거룩한 밤」을 지휘했습니다. 2025년부터 아뮈제 앙상블과 함께하며, 2026년 11월 베토벤 「합창」을 지휘했습니다. 서울과 뉴욕에서 오랜 시간 악장으로 오케스트라 안에서 음악을 만들어 온 경험이 그의 지휘의 바탕입니다.</p>
+    </div>
+    <div class="photo-row">
+      <img src="assets/photos/conduct-open.jpg" alt="Joseph Jin conducting an orchestra" loading="lazy">
+      <img src="assets/photos/conduct-focus.jpg" alt="Joseph Jin conducting, baton raised" loading="lazy">
+      <img src="assets/photos/conduct-smile.jpg" alt="Joseph Jin smiling as he conducts the strings" loading="lazy">
+    </div>
+    <div class="films">
+      <figure class="film">
+        <video src="assets/video/beethoven.mp4" poster="assets/img/beethoven-poster.jpg" controls playsinline preload="none"></video>
+        <figcaption><b><span class="en">Beethoven, &ldquo;Choral&rdquo;</span><span class="ko">베토벤 「합창」</span></b><span class="en">Amus&eacute; Ensemble &middot; November 2026</span><span class="ko">아뮈제 앙상블 &middot; 2026년 11월</span></figcaption>
+      </figure>
+      <figure class="film">
+        <video src="assets/video/rejoice.mp4" poster="assets/img/rejoice-poster.jpg" controls playsinline preload="none"></video>
+        <figcaption><b><span class="en">Rehearsal: &ldquo;Rejoice&rdquo;</span><span class="ko">리허설: Rejoice</span></b><span class="en">5th Roslyn Christmas Concert &middot; December 2026</span><span class="ko">제5회 로즐린 크리스마스 콘서트 &middot; 2026년 12월</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+<section class="teaching" id="teaching">
+  <div class="teach-intro">
+    <p class="eyebrow"><span class="en">Violin Lessons</span><span class="ko">바이올린 레슨</span></p>
+    <h2><span class="en">The gift, passed on.</span><span class="ko">받은 선물을, 다음 사람에게.</span></h2>
+    <p class="prose"><span class="en">Lessons for children, teens and adults, from first notes to advanced study. In person in New York, and online.</span><span class="ko">어린이부터 중고등학생, 성인까지. 처음 악기를 잡는 분부터 전공을 준비하는 학생까지. 뉴욕 대면 레슨과 온라인 레슨이 가능합니다.</span></p>
+    <ul class="teach-points">
+      <li><b><span class="en">Who</span><span class="ko">대상</span></b><span class="en">Children &middot; Teens &middot; Adults</span><span class="ko">어린이 &middot; 중고등학생 &middot; 성인</span></li>
+      <li><b><span class="en">Where</span><span class="ko">장소</span></b><span class="en">New York (in person) &middot; Online</span><span class="ko">뉴욕 대면 &middot; 온라인</span></li>
+      <li><b><span class="en">How</span><span class="ko">방법</span></b><span class="en">Send an inquiry below. Joseph will reply personally.</span><span class="ko">아래 문의를 남겨 주시면 진요셉 선생님이 직접 답장드립니다.</span></li>
+    </ul>
+  </div>
+
+  <form class="inquiry" id="inquiry" novalidate>
+    <h3><span class="en">Teaching Inquiry</span><span class="ko">레슨 문의</span></h3>
+    <div class="row">
+      <label><span class="en">Your name *</span><span class="ko">문의하시는 분 성함 *</span><input name="name" required autocomplete="name"></label>
+      <label><span class="en">Email *</span><span class="ko">이메일 *</span><input name="email" type="email" required autocomplete="email"></label>
+    </div>
+    <div class="row">
+      <label><span class="en">Phone (optional)</span><span class="ko">연락처 (선택)</span><input name="phone" type="tel" autocomplete="tel"></label>
+      <label><span class="en">Lessons for</span><span class="ko">레슨 받을 분</span>
+        <select name="who">
+          <option value="child" data-ko="자녀">My child</option>
+          <option value="self" data-ko="본인">Myself</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label><span class="en">Student age</span><span class="ko">학생 나이</span><input name="age" inputmode="numeric"></label>
+      <label><span class="en">Experience</span><span class="ko">현재 수준</span>
+        <select name="level">
+          <option value="new" data-ko="처음 시작">Just starting</option>
+          <option value="beginner" data-ko="초급 (1~2년)">Beginner (1&ndash;2 years)</option>
+          <option value="intermediate" data-ko="중급">Intermediate</option>
+          <option value="advanced" data-ko="상급 · 입시 준비">Advanced / pre-college</option>
+          <option value="adult-return" data-ko="성인 재시작">Adult, returning</option>
+        </select>
+      </label>
+    </div>
+    <fieldset class="choice">
+      <legend><span class="en">Lesson format</span><span class="ko">레슨 방식</span></legend>
+      <label><input type="radio" name="format" value="in-person" checked><span class="en">In person, New York</span><span class="ko">뉴욕 대면</span></label>
+      <label><input type="radio" name="format" value="online"><span class="en">Online</span><span class="ko">온라인</span></label>
+      <label><input type="radio" name="format" value="either"><span class="en">Either</span><span class="ko">상관없음</span></label>
+    </fieldset>
+    <label class="full"><span class="en">Anything you'd like Joseph to know</span><span class="ko">선생님께 남기실 말씀</span><textarea name="message" rows="4"></textarea></label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit" class="send"><span class="en">Send inquiry</span><span class="ko">문의 보내기</span></button>
+    <p class="note" id="formNote" role="status"></p>
+    <p class="fine"><span class="en">* Required. </span><span class="ko">* 필수 항목. </span><span class="en">Your details are used only to reply to this inquiry.</span><span class="ko">남겨 주신 정보는 문의 답변에만 사용됩니다.</span></p>
+  </form>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p>Joseph Jin &middot; <span class="en">Violinist and Conductor &middot; New York</span><span class="ko">바이올리니스트 &middot; 지휘자 &middot; 뉴욕</span></p>
+  <p class="small">&copy; 2026 Joseph Jin</p>
+</footer>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="journey3d.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
