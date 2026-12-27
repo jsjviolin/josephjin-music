@@ -272,8 +272,8 @@ function placeFrames(f, time) {
     const show = near > 0.01 && !(m && fm.slot === 1);
     fm.g.visible = show; if (!show) return;
     const pair = frames.some(o => o !== fm && o.i === fm.i);   // two photos: stack them on the far side
-    const dir = -capSide, sx = m ? 0 : 0.64 * dir;
-    let h = halfH * (m ? 0.3 : pair ? 0.3 : 0.4);
+    const dir = -capSide, sx = m ? 0.3 * (fm.slot === 0 ? 1 : -1) : 0.64 * dir;
+    let h = halfH * (m ? 0.22 : pair ? 0.3 : 0.4);
     if (fm.aspect > 1.2) h *= 0.78;
     const drift = Math.sin(time * 0.6 + fm.seed) * 0.02;
     fm.g.position.copy(camera.position).addScaledVector(camFwd, D)
