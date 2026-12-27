@@ -461,6 +461,7 @@ function tick(now) {
   wheels.forEach(({ w, r }) => { w.rotation.z = -dist / r; });
 
   // landmarks wake up as the train comes near
+  signs.forEach(sg => sg.g.lookAt(camera.position.x, sg.g.position.y, camera.position.z)); // plates always read the right way
   marks.forEach(mk => {
     if (SHAPE_AT[mk.i]) mk.g.lookAt(camera.position.x, mk.g.position.y, camera.position.z); // always turn to face us
     const near = 1 - smooth(clamp((Math.abs(f - mk.i) - 0.1) / 0.6));
