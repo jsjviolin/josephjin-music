@@ -27,13 +27,14 @@ const smooth = t => t * t * (3 - 2 * t);
 const mix = (a, b, t) => a + (b - a) * t;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const isKo = () => root.dataset.lang === "ko";
+const FILM = document.body.dataset.mode === "film";   // the film version plays itself, then hands over to scrolling
 
-const GOLD = new THREE.Color("#E2C48C");
-const GOLD_HOT = new THREE.Color("#F3D7A0").multiplyScalar(1.25); // glows through bloom
-const INK = new THREE.Color("#5a4326");
+const GOLD = new THREE.Color("#B9D86A");          // the line colour: Baton green, softened
+const GOLD_HOT = new THREE.Color("#D7FF3A").multiplyScalar(1.05); // glows through bloom
+const INK = new THREE.Color("#3b4a16");
 const LIME = new THREE.Color("#D7FF3A").multiplyScalar(1.1);
 const ORANGE = new THREE.Color("#FF6B3D").multiplyScalar(1.8);
-const WARM = new THREE.Color("#F2D59A").multiplyScalar(1.15);
+const WARM = new THREE.Color("#F1F6E4").multiplyScalar(1.05);
 
 // ---------- stations ----------
 const st = caps.map(c => {
@@ -55,10 +56,10 @@ st.forEach((s, i) => {
 
 // ---------- renderer ----------
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-renderer.setClearColor(0x15110d, 1);
+renderer.setClearColor(0x0a0a09, 1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x15110d, 0.012);
+scene.fog = new THREE.FogExp2(0x0a0a09, 0.012);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -66,16 +67,19 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.45, 0.42);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
-scene.add(new THREE.HemisphereLight(0xffe3b0, 0x120e0a, 0.55));
-const keyLight = new THREE.DirectionalLight(0xffd9a0, 0.9);
+scene.add(new THREE.HemisphereLight(0xeaf5d0, 0x0a0a09, 0.5));
+const keyLight = new THREE.DirectionalLight(0xf2f8e4, 0.9);
 keyLight.position.set(30, 50, 20); scene.add(keyLight);
 
 // ---------- the railway ----------
 // Stations, laid out so the line climbs, turns back, flies over the sea and rises at the end.
-const SP = [
+const SP = (n === 11 ? [
   [0, 0, 0], [38, 1, -12], [70, 5, 10], [66, 10, 48], [32, 13, 66],
   [-10, 4, 52], [-52, 3, 22], [-58, 7, -20], [-28, 15, -48], [14, 9, -44], [44, 20, -22]
-].map(p => new THREE.Vector3(...p));
+] : [
+  [0, 0, 0], [38, 1, -12], [70, 5, 10], [66, 10, 48], [32, 13, 66],
+  [-10, 4, 52], [-52, 3, 22], [-58, 7, -20], [-28, 15, -48]
+]).map(p => new THREE.Vector3(...p));
 const ctrl = [];
 for (let i = 0; i < SP.length; i++) {
   ctrl.push(SP[i]);
@@ -158,14 +162,14 @@ const seaPos = sea.geometry.attributes.position, seaBase = seaPos.array.slice();
   const g = new THREE.BufferGeometry(), N = 2200, a = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { const r = 140 + Math.random() * 200, th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1); a.set([r * Math.sin(ph) * Math.cos(th), Math.abs(r * Math.cos(ph)) * 0.8 - 20, r * Math.sin(ph) * Math.sin(th)], i * 3); }
   g.setAttribute("position", new THREE.BufferAttribute(a, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf3dfb8, size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0.7, fog: false })));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xe6ecd8, size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0.7, fog: false })));
 }
 // floating dust near the line
 const dust = (() => {
   const g = new THREE.BufferGeometry(), N = 700, a = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { const f = frameAt(Math.random()); a.set([f.p.x + (Math.random() - 0.5) * 40, f.p.y + Math.random() * 18 - 3, f.p.z + (Math.random() - 0.5) * 40], i * 3); }
   g.setAttribute("position", new THREE.BufferAttribute(a, 3));
-  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xe8cf9c, size: 0.12, transparent: true, opacity: 0.6, toneMapped: false }));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xcfe89a, size: 0.12, transparent: true, opacity: 0.6, toneMapped: false }));
   scene.add(m); return m;
 })();
 
@@ -213,18 +217,71 @@ st.forEach((s, i) => {
   // a spark that runs along the shape
   const spark = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshBasicMaterial({ color: GOLD_HOT, toneMapped: false }));
   line.add(spark); spark.scale.setScalar(1 / size * 1.4);
-  const lamp = new THREE.PointLight(0xffcf8a, 0, 26, 1.6); lamp.position.copy(base).addScaledVector(UP, 4); scene.add(lamp);
+  const lamp = new THREE.PointLight(0xd7ff3a, 0, 26, 1.6); lamp.position.copy(base).addScaledVector(UP, 4); scene.add(lamp);
   marks.push({ g, i, mat, spark, pts, lamp, line, center: base.clone().addScaledVector(UP, size * 0.45) });
 });
+
+// photographs: they hang in the air at a fixed place in the view, right (slot 0) or left (slot 1)
+const loader = new THREE.TextureLoader();
+const PHOTOS = n === 11 ? [
+  { i: 7, src: "carnegie", slot: 0 },
+  { i: 8, src: "portrait-baton", slot: 0 },
+  { i: 9, src: "choir-orchestra", slot: 0 },
+  { i: 9, src: "conduct-hall", slot: 1 }
+] : [
+  { i: 4, src: "carnegie", slot: 0 },
+  { i: 5, src: "portrait-baton", slot: 0 },
+  { i: 5, src: "conduct-hall", slot: 1 },
+  { i: 6, src: "choir-orchestra", slot: 0 },
+  { i: 6, src: "conduct-smile", slot: 1 }
+];
+const frames = PHOTOS.map(ph => {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color: 0x9a9a9a, transparent: true, opacity: 0, toneMapped: false, depthTest: false, depthWrite: false }); // dimmed so bloom leaves it alone
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); plane.renderOrder = 11; g.add(plane);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x0a0a09, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+  back.position.z = -0.01; back.renderOrder = 10; g.add(back);
+  const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1)), new THREE.LineBasicMaterial({ color: GOLD_HOT, transparent: true, opacity: 0, toneMapped: false, depthTest: false }));
+  rim.position.z = 0.01; rim.renderOrder = 12; g.add(rim);
+  const fm = { ...ph, g, mat, back, rim, aspect: 0.75, seed: Math.random() * 6 };
+  loader.load(`assets/photos/${ph.src}-sm.jpg`, t => {
+    t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true;
+    fm.aspect = t.image.width / t.image.height;
+    plane.scale.set(fm.aspect, 1, 1); back.scale.set(fm.aspect + 0.05, 1.05, 1); rim.scale.set(fm.aspect + 0.05, 1.05, 1);
+  });
+  g.visible = false; scene.add(g);
+  return fm;
+});
+const camFwd = new THREE.Vector3(), camRight = new THREE.Vector3(), camUp = new THREE.Vector3();
+function placeFrames(f, time) {
+  camera.getWorldDirection(camFwd); camRight.crossVectors(camFwd, camera.up).normalize(); camUp.crossVectors(camRight, camFwd).normalize();
+  const D = 12, halfH = D * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), halfW = halfH * camera.aspect, m = mobileQ.matches;
+  frames.forEach(fm => {
+    const near = 1 - smooth(clamp((Math.abs(f - fm.i) - 0.16) / 0.3));
+    const show = near > 0.01 && !(m && fm.slot === 1);
+    fm.g.visible = show; if (!show) return;
+    const dir = fm.slot === 0 ? 1 : -1, sx = m ? 0 : 0.64 * dir;
+    let h = halfH * (m ? 0.3 : 0.4);
+    if (fm.aspect > 1.2) h *= 0.78;
+    const drift = Math.sin(time * 0.6 + fm.seed) * 0.02;
+    fm.g.position.copy(camera.position).addScaledVector(camFwd, D)
+      .addScaledVector(camRight, (sx + dir * (1 - near) * 0.08) * halfW)
+      .addScaledVector(camUp, ((m ? -0.12 : -0.06) + drift - (1 - near) * 0.06) * halfH);
+    fm.g.quaternion.copy(camera.quaternion);
+    fm.g.rotateY(-dir * (m ? 0 : 0.22));
+    fm.g.scale.setScalar(h * 2 * (0.9 + 0.1 * near));
+    fm.mat.opacity = near; fm.back.material.opacity = near; fm.rim.material.opacity = near * 0.9;
+  });
+}
 
 // station signs: a post and a lit plate with the name, drawn to a small canvas texture
 const signs = [];
 function signTexture(text) {
   const c = document.createElement("canvas"), x = c.getContext("2d");
   c.width = 512; c.height = 128;
-  x.fillStyle = "#15110d"; x.fillRect(0, 0, 512, 128);
-  x.strokeStyle = "#E2C48C"; x.lineWidth = 4; x.strokeRect(6, 6, 500, 116);
-  x.fillStyle = "#F0DDB4"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillStyle = "#0b0b0a"; x.fillRect(0, 0, 512, 128);
+  x.strokeStyle = "#D7FF3A"; x.lineWidth = 4; x.strokeRect(6, 6, 500, 116);
+  x.fillStyle = "#F2F2EC"; x.textAlign = "center"; x.textBaseline = "middle";
   x.font = isKo() ? "300 54px 'Noto Serif KR', serif" : "italic 66px 'Cormorant Garamond', serif";
   x.fillText(text, 256, 68);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
@@ -250,7 +307,7 @@ document.fonts?.ready.then(buildSigns); buildSigns();
 // ---------- the train ----------
 const bodyMat = new THREE.MeshStandardMaterial({ color: 0x14110e, metalness: 0.85, roughness: 0.28 });
 const windowMat = new THREE.MeshBasicMaterial({ color: WARM, toneMapped: false });
-const edgeMat = new THREE.LineBasicMaterial({ color: new THREE.Color("#F6F1E7"), toneMapped: false, transparent: true, opacity: 0.85 });
+const edgeMat = new THREE.LineBasicMaterial({ color: new THREE.Color("#F2F2EC"), toneMapped: false, transparent: true, opacity: 0.85 });
 const limeMat = new THREE.MeshBasicMaterial({ color: LIME, toneMapped: false });
 const orangeMat = new THREE.MeshBasicMaterial({ color: ORANGE, toneMapped: false });
 const whiteMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#FFF6E0").multiplyScalar(2.4), toneMapped: false });
@@ -291,7 +348,7 @@ function makeLoco() {
   for (const z of [0.2, -0.2]) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), whiteMat); h.position.set(1.55, 0.6, z); g.add(h); }
   for (const z of [0.3, -0.3]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.14), orangeMat); t.position.set(-2.0, 0.6, z); g.add(t); }
   bogie(g, -1.3); bogie(g, 0.3);
-  const head = new THREE.SpotLight(0xfff0d0, 36, 46, 0.4, 0.6, 1.4); head.position.set(1.8, 0.6, 0); head.target.position.set(9, 0.2, 0); g.add(head, head.target);
+  const head = new THREE.SpotLight(0xf4ffe0, 36, 46, 0.4, 0.6, 1.4); head.position.set(1.8, 0.6, 0); head.target.position.set(9, 0.2, 0); g.add(head, head.target);
   return g;
 }
 function makeCar() {
@@ -356,7 +413,7 @@ function placePlane(u, time) {
 
 // ---------- camera shots, one per station, in the train's own frame ----------
 // s: to the side, u: up, b: behind, la: look ahead, ly: look up. orbit: circle the train.
-const SHOTS = [
+const SHOTS11 = [
   { s: 18, u: 14, b: 26, la: 3 },              // opening: high and wide
   { s: 13, u: 3, b: 3, la: 0 },                // Seoul: side on
   { s: 4, u: 15, b: 9, la: 1 },                // the door: from above
@@ -369,6 +426,18 @@ const SHOTS = [
   { orbit: 15, u: 5 },                         // Roslyn: circling
   { s: 6, u: 9, b: 22, la: 26, ly: 4 }         // coda: behind, rising towards the sunrise
 ];
+const SHOTS9 = [
+  { s: 18, u: 14, b: 26, la: 3 },              // opening: high and wide
+  { s: 13, u: 3, b: 3, la: 0 },                // Seoul: side on
+  { s: 9, u: 6, b: 11, la: 4 },                // the sea: flying alongside the plane
+  { s: -15, u: 4, b: 4, la: 3 },               // New York: the other side, city behind
+  { s: 12, u: 7, b: 9, la: 4 },                // stages: high to the side
+  { orbit: 15, u: 5 },                         // conductor: circling
+  { s: 3, u: 1.6, b: 10, la: 12, ly: 3 },      // recent: low, looking up at the star
+  { s: -7, u: 1.8, b: -15, la: -3 },           // lessons: in front, the train coming towards us
+  { s: 6, u: 9, b: 22, la: 26, ly: 4 }         // coda: behind, rising towards the light
+];
+const SHOTS = n === 11 ? SHOTS11 : SHOTS9;
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpL = new THREE.Vector3(), tmpM = new THREE.Vector3();
 function shotPose(shot, fr, time, outPos, outLook, i) {
   if (shot.orbit) {
@@ -396,12 +465,41 @@ function layout() {
   renderer.setSize(vw, vh, false); composer.setSize(vw, vh);
   bloom.resolution.set(vw / 2, vh / 2);
   camera.aspect = vw / vh; camera.fov = m ? 58 : 42; camera.updateProjectionMatrix();
-  journey.style.setProperty("--len", ((n - 1) * 120 + 100) + "vh");
-  top0 = journey.offsetTop; span = journey.offsetHeight - vh;
+  journey.style.setProperty("--len", FILM ? "100vh" : ((n - 1) * 120 + 100) + "vh");
+  top0 = journey.offsetTop; span = Math.max(1, journey.offsetHeight - vh);
 }
 addEventListener("resize", layout);
 addEventListener("load", layout);
 layout();
+
+// ---------- the film: a fixed clock, a pause at each station ----------
+const SEG = 5.6, HOLD = 2.2, LEAD = 1.2;       // seconds per station, of which the train rests HOLD
+const FILM_LEN = LEAD + (n - 1) * SEG + 1.5;
+const filmBar = document.getElementById("filmBar");
+const cue = document.getElementById("scrollCue");
+let filmStart = null, filmDone = !FILM;
+function finishFilm() {
+  if (filmDone) return; filmDone = true;
+  root.classList.remove("locked"); document.body.classList.add("film-done");
+}
+function filmQ(now) {
+  if (filmStart === null) filmStart = now;
+  let t = (now - filmStart) / 1000 - LEAD;
+  if (filmDone) t = Math.max(t, (n - 1) * SEG);
+  const k = Math.min(Math.floor(Math.max(t, 0) / SEG), n - 2);
+  const local = clamp((t - k * SEG - HOLD) / (SEG - HOLD));
+  const ff = t <= 0 ? 0 : Math.min(n - 1, k + smooth(local));
+  if (filmBar) filmBar.style.setProperty("--fp", (clamp(t / ((n - 1) * SEG)) * 100).toFixed(2) + "%");
+  if (t > (n - 1) * SEG - 2.5 && cue) cue.classList.add("show");
+  if (t > (n - 1) * SEG) finishFilm();
+  return ff / (n - 1);
+}
+if (FILM) {
+  root.classList.add("locked");
+  document.getElementById("skipFilm")?.addEventListener("click", () => { filmStart = performance.now() - ((n - 1) * SEG + LEAD) * 1000; cue?.classList.add("show"); finishFilm(); });
+  document.getElementById("replayFilm")?.addEventListener("click", () => { scrollTo({ top: 0, behavior: "auto" }); filmDone = false; root.classList.add("locked"); document.body.classList.remove("film-done"); cue?.classList.remove("show"); filmStart = null; });
+  if (reduce) { filmStart = -1e9; }
+}
 
 // ---------- loop ----------
 let cur = scrollY, lastU = 0, dist = 0;
@@ -414,7 +512,8 @@ function tick(now) {
   const target = scrollY;
   cur = reduce ? target : cur + (target - cur) * 0.12;
   if (Math.abs(target - cur) < 0.4) cur = target;
-  const q = clamp((cur - top0) / span);
+  let q = clamp((cur - top0) / span);
+  if (FILM) q = filmQ(now);
   const f = q * (n - 1);
   const u = uAt(q);
   const du = (u - lastU) * LEN; lastU = u; dist += du;
@@ -441,8 +540,8 @@ function tick(now) {
   lightEl.style.setProperty("--lc", `rgb(${lc})`);
   lightEl.style.setProperty("--lr", (34 + I * 76) + "%");
   lightEl.style.setProperty("--li", (0.35 + I * 0.65).toFixed(3));
-  const br = 0.1 + 0.16 * clamp(I) + 0.75 * smooth(clamp((I - 0.95) / 0.2));
-  fogCol.setRGB(lc[0] / 255 * br + 0.035, lc[1] / 255 * br + 0.03, lc[2] / 255 * br + 0.025, THREE.SRGBColorSpace);
+  const br = 0.05 + 0.1 * clamp(I);
+  fogCol.setRGB(lc[0] / 255 * br + 0.035, lc[1] / 255 * br + 0.035, lc[2] / 255 * br + 0.032, THREE.SRGBColorSpace);
   scene.fog.color.copy(fogCol); scene.background = fogCol;
   const dk = clamp((I - 0.9) / 0.25);
   goldLine.color.copy(GOLD_HOT).lerp(INK, dk); edgeMat.color.copy(goldLine.color);
@@ -500,6 +599,7 @@ function tick(now) {
   const k = reduce ? 1 : 0.14;
   camPos.lerp(tmpA, k); camLook.lerp(tmpL, k);
   camera.position.copy(camPos); camera.lookAt(camLook);
+  placeFrames(f, time);
 
   // only draw while the journey can be seen
   const r = journey.getBoundingClientRect();
