@@ -20,17 +20,17 @@ const smooth = t => t * t * (3 - 2 * t);
 
 // one scene per caption. img: painted frame; z0/z1: zoom; x/y: drift (fraction of overflow)
 const SCENES = [
-  { d: 5.0, img: 0, f: 0.5, z0: 1.137, z1: 1.066, x0: 0, x1: 0, y0: -1, y1: -0.6, dim: 0.2 },   // title: a boy flying over a sleeping town
-  { d: 6.0, img: 1, f: 0.45, z0: 1.044, z1: 1.110, x0: -0.3, x1: 0.2, y0: 0, y1: 0 },
-  { d: 5.5, img: 2, f: 0.5, z0: 1.099, z1: 1.033, x0: 0.4, x1: -0.2, y0: 0, y1: 0.2 },
-  { d: 5.5, img: 3, f: 0.5, z0: 1.033, z1: 1.099, x0: 0.3, x1: 0.5, y0: 0, y1: -0.3 },
-  { d: 5.5, img: 4, f: 0.5, z0: 1.083, z1: 1.028, x0: -0.4, x1: 0.2, y0: 0, y1: 0 },
-  { d: 5.5, img: 5, f: 0.55, z0: 1.028, z1: 1.083, x0: -0.6, x1: 0.6, y0: 0, y1: 0 },
-  { d: 6.0, img: 6, f: 0.45, z0: 1.028, z1: 1.121, x0: 0, x1: 0, y0: 0.2, y1: 0 },
-  { d: 5.5, img: 7, f: 0.5, z0: 1.110, z1: 1.033, x0: 0.2, x1: -0.2, y0: -0.2, y1: 0 },
-  { d: 6.0, img: 8, f: 0.4, z0: 1.028, z1: 1.099, x0: -0.2, x1: 0.2, y0: 0.4, y1: -0.4 },
-  { d: 7.0, img: 9, f: 0.5, z0: 1.083, z1: 1.022, x0: 0.2, x1: -0.2, y0: 0, y1: 0 },
-  { d: 7.0, img: 10, f: 0.5, z0: 1.022, z1: 1.077, x0: 0, x1: 0, y0: 0.4, y1: -0.2, last: true }
+  { d: 5.0, img: 0, fx: "stars", f: 0.5, z0: 1.137, z1: 1.066, x0: 0, x1: 0, y0: -1, y1: -0.6, dim: 0.2 },   // title: a boy flying over a sleeping town
+  { d: 6.0, img: 1, fx: "dust", f: 0.45, z0: 1.044, z1: 1.110, x0: -0.3, x1: 0.2, y0: 0, y1: 0 },
+  { d: 5.5, img: 2, fx: "rain", f: 0.5, z0: 1.099, z1: 1.033, x0: 0.4, x1: -0.2, y0: 0, y1: 0.2 },
+  { d: 5.5, img: 3, fx: "stars", f: 0.5, z0: 1.033, z1: 1.099, x0: 0.3, x1: 0.5, y0: 0, y1: -0.3 },
+  { d: 5.5, img: 4, fx: "dust", f: 0.5, z0: 1.083, z1: 1.028, x0: -0.4, x1: 0.2, y0: 0, y1: 0 },
+  { d: 5.5, img: 5, fx: "stars", f: 0.55, z0: 1.028, z1: 1.083, x0: -0.6, x1: 0.6, y0: 0, y1: 0 },
+  { d: 6.0, img: 6, fx: "snow", f: 0.45, z0: 1.028, z1: 1.121, x0: 0, x1: 0, y0: 0.2, y1: 0 },
+  { d: 5.5, img: 7, fx: "dust", f: 0.5, z0: 1.110, z1: 1.033, x0: 0.2, x1: -0.2, y0: -0.2, y1: 0 },
+  { d: 6.0, img: 8, fx: "stars", f: 0.4, z0: 1.028, z1: 1.099, x0: -0.2, x1: 0.2, y0: 0.4, y1: -0.4 },
+  { d: 7.0, img: 9, fx: "dust", f: 0.5, z0: 1.083, z1: 1.022, x0: 0.2, x1: -0.2, y0: 0, y1: 0 },
+  { d: 7.0, img: 10, fx: "motes", f: 0.5, z0: 1.022, z1: 1.077, x0: 0, x1: 0, y0: 0.4, y1: -0.2, last: true }
 ];
 let acc = 0; SCENES.forEach(s => { s.t0 = acc; acc += s.d; });
 const TOTAL = acc, XF = 0.65;   // transition: the old scene sinks into dark, then the new one rises
@@ -90,8 +90,30 @@ function texFor(i) {
   return (tex[i] = { img: mk(im, true), dep: mk(dm, false), w: im.naturalWidth, h: im.naturalHeight });
 }
 
+// weather particles for each scene
+const rain = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), l: 0.02 + Math.random() * 0.03, s: 0.9 + Math.random() * 0.6 }));
+const snow = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 2.2, s: 0.04 + Math.random() * 0.05, p: Math.random() * 6.3 }));
+const twinkle = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random() * 0.45, r: 0.6 + Math.random() * 1.4, p: Math.random() * 6.3, w: 1 + Math.random() * 2 }));
+const dust = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.6, s: 0.006 + Math.random() * 0.01, p: Math.random() * 6.3 }));
+function weather(kind, a, time, W, H) {
+  if (a <= 0.01) return;
+  const k = dpr;
+  if (kind === "rain") {
+    ctx.strokeStyle = `rgba(200,220,240,${0.6 * a})`; ctx.lineWidth = 1.4 * k; ctx.beginPath();
+    for (const d of rain) { const y = ((d.y + time * d.s) % 1) * H, x = (d.x + 0.02 * ((d.y + time * d.s) % 1)) * W; ctx.moveTo(x, y); ctx.lineTo(x + d.l * H * 0.18, y + d.l * H); }
+    ctx.stroke();
+  } else if (kind === "snow") {
+    ctx.fillStyle = `rgba(255,255,255,${0.75 * a})`;
+    for (const d of snow) { const y = ((d.y + time * d.s) % 1) * H, x = (d.x + Math.sin(time * 0.6 + d.p) * 0.012) * W; ctx.beginPath(); ctx.arc(x, y, d.r * k, 0, 6.283); ctx.fill(); }
+  } else if (kind === "stars") {
+    for (const d of twinkle) { const b = 0.5 + 0.5 * Math.sin(time * d.w + d.p); ctx.fillStyle = `rgba(255,250,220,${a * b * 0.9})`; ctx.beginPath(); ctx.arc(d.x * W, d.y * H, d.r * k * (0.6 + b * 0.6), 0, 6.283); ctx.fill(); }
+  } else if (kind === "dust" || kind === "motes") {
+    ctx.fillStyle = kind === "dust" ? `rgba(255,236,190,${0.4 * a})` : `rgba(240,255,190,${0.45 * a})`;
+    for (const d of dust) { const y = ((d.y - time * d.s) % 1 + 1) % 1 * H, x = (d.x + Math.sin(time * 0.4 + d.p) * 0.02) * W; ctx.beginPath(); ctx.arc(x, y, d.r * k, 0, 6.283); ctx.fill(); }
+  }
+}
 // fireflies
-const flies = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 2.2, s: 0.004 + Math.random() * 0.012, p: Math.random() * 6.3, w: 0.3 + Math.random() }));
+const flies = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 2.2, s: 0.004 + Math.random() * 0.012, p: Math.random() * 6.3, w: 0.3 + Math.random() }));
 
 let vw = 1, vh = 1, dpr = 1;
 function layout() {
@@ -167,6 +189,13 @@ function frame(now) {
     if (!on) o = 0;
     const c = caps[i]; c.style.opacity = o.toFixed(3); c.style.visibility = o < 0.01 ? "hidden" : "visible";
     c.style.transform = `translateX(-50%) translateY(${((1 - o) * 12).toFixed(1)}px)`;
+  });
+  SCENES.forEach((s, i) => {
+    const end = s.t0 + s.d;
+    let a = smooth(clamp((t - s.t0 - XF * 0.45) / (XF * 0.55)));
+    if (i === 0) a = smooth(clamp(t / 1.6));
+    if (!s.last) a *= 1 - smooth(clamp((t - end) / (XF * 0.5)));
+    if (t >= s.t0 && t <= end + XF) weather(s.fx, a, time, W, H);
   });
   // fireflies drifting up, softly blinking
   ctx.globalCompositeOperation = "lighter";
