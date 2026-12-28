@@ -1,0 +1,83 @@
+// Joseph Jin — editorial version: menu, words that light up, sideways photo strip, giant sliding words.
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+
+  // ---- menu ----
+  const menu = $("#menu"), btn = $("#menuBtn");
+  const setMenu = open => { menu.classList.toggle("open", open); menu.setAttribute("aria-hidden", !open); btn.setAttribute("aria-expanded", open); };
+  btn.addEventListener("click", () => setMenu(true));
+  $("#menuClose").addEventListener("click", () => setMenu(false));
+  $$("a", menu).forEach(a => a.addEventListener("click", () => setMenu(false)));
+  addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+
+  // ---- split reveal paragraphs into words; *word* marks the accent ----
+  $$(".reveal").forEach(p => {
+    const parts = p.innerHTML.trim().split(/\s+/);
+    p.innerHTML = parts.map(w => {
+      const hi = /\*/.test(w);
+      return `<span class="w${hi ? " hi" : ""}">${w.replace(/\*/g, "")}</span>`;
+    }).join(" ");
+  });
+
+  // ---- fade-ups and photo wipes when they come into view ----
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+  $$(".up, .clip, .bio .photo").forEach(el => io.observe(el));
+
+  // ---- scroll-driven pieces ----
+  const strips = $$(".strip").map(s => ({ s, track: $(".track", s), n: $(".count .n", s), bar: $(".count .bar-p i", s), count: $$("figure", s).length }));
+  const giants = $$(".giant").map(g => ({ g, word: $(".word", g) }));
+  let vh = innerHeight;
+
+  function frame() {
+    vh = innerHeight;
+    // words light up from the bottom third to the middle of the screen
+    $$(".reveal").forEach(p => {
+      if (p.offsetParent === null) return;
+      const r = p.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > vh * 1.5) return;
+      const words = p.children, n = words.length;
+      const prog = clamp((vh * 0.82 - r.top) / (r.height + vh * 0.35));
+      const lit = Math.round(prog * n);
+      for (let i = 0; i < n; i++) words[i].classList.toggle("on", i < lit);
+    });
+    // photo strip: vertical scroll -> sideways
+    strips.forEach(o => {
+      const r = o.s.getBoundingClientRect();
+      const t = clamp(-r.top / (r.height - vh));
+      const max = o.track.scrollWidth - innerWidth;
+      o.track.style.transform = `translate3d(${-max * t}px,0,0)`;
+      o.bar.style.transform = `scaleX(${t})`;
+      o.n.textContent = String(1 + Math.min(o.count - 1, Math.floor(t * o.count))).padStart(2, "0");
+    });
+    // giant word slides right to left, sharpening as it arrives
+    giants.forEach(o => {
+      const r = o.g.getBoundingClientRect();
+      const t = clamp(-r.top / (r.height - vh));
+      const w = o.word.scrollWidth, W = innerWidth, pad = Math.min(56, Math.max(20, W * 0.04));
+      // in from the right, then hold readable (drifting slowly if wider than the screen), then out to the left
+      const holdA = pad, holdB = Math.min(pad, W - w - pad);
+      let x;
+      if (t < 0.3) x = W + (holdA - W) * ease(t / 0.3);
+      else if (t < 0.72) x = holdA + (holdB - holdA) * ((t - 0.3) / 0.42);
+      else { const u = (t - 0.72) / 0.28; x = holdB + (-w - W * 0.1 - holdB) * u * u; }
+      const blur = Math.max(0, 1 - t / 0.3) * 14;
+      o.word.style.transform = `translate3d(${x}px,0,0)`;
+      o.word.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
+    });
+    // hero drifts and dims as the first panel slides over it
+    const hero = $(".hero");
+    const k = clamp(scrollY / vh);
+    hero.style.transform = `scale(${1 - k * 0.06})`;
+    hero.style.opacity = String(1 - k * 0.7);
+  }
+  let ticking = false;
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { frame(); ticking = false; }); } };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  // language switch changes which paragraph is visible
+  $("#lang").addEventListener("click", () => setTimeout(frame, 0));
+  frame();
+}
