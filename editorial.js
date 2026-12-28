@@ -83,7 +83,9 @@
       o.word.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
     });
     const y = 30;
-    const onDark = darkEls().some(el => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    const heroPic = $(".hero .side figure").getBoundingClientRect();
+    const overPic = scrollY < vh * 0.6 && heroPic.top <= y && heroPic.bottom > y && heroPic.left < 60;
+    const onDark = overPic || darkEls().some(el => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
     bar.classList.toggle("on-dark", onDark);
     bar.classList.toggle("solid", scrollY > vh * 0.6);
     // hero drifts and dims as the first panel slides over it

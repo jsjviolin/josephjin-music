@@ -55,10 +55,11 @@ html[data-lang="ko"] .menu li a{font-family:var(--text);letter-spacing:-.05em}
 html[data-lang="ko"] .hero .role{font-family:var(--text);font-weight:500;letter-spacing:-.03em}
 @keyframes fade{to{opacity:1}}
 .hero .ko-name{font-family:var(--text);font-size:15px;letter-spacing:.5em;margin-top:12px;color:var(--dim)}
-.hero .side{align-self:start;margin-top:14vh;display:flex;gap:18px;align-items:flex-end}
-.hero .side figure{width:clamp(150px,14vw,230px);aspect-ratio:3/4;overflow:hidden;clip-path:inset(100% 0 0 0);animation:wipe 1.2s .35s cubic-bezier(.7,0,.2,1) forwards}
-.hero .side img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);animation:settle 1.8s .35s cubic-bezier(.2,.7,.1,1) forwards}
-.hero .side p{max-width:15em;font-size:12px;line-height:1.35;font-family:var(--wide);font-stretch:112%}
+.hero>div:first-child{position:relative;z-index:2}
+.hero .side{position:absolute;right:var(--pad);top:calc(64px + 2vh);bottom:7vh;display:flex;gap:18px;align-items:flex-end;flex-direction:row-reverse}
+.hero .side figure{height:100%;aspect-ratio:4/5;max-width:52vw;overflow:hidden;clip-path:inset(100% 0 0 0);animation:wipe 1.2s .35s cubic-bezier(.7,0,.2,1) forwards}
+.hero .side img{width:100%;height:100%;object-fit:cover;object-position:55% 40%;transform:scale(1.25);animation:settle 1.8s .35s cubic-bezier(.2,.7,.1,1) forwards}
+.hero .side p{max-width:12em;align-self:flex-start;font-size:12px;line-height:1.35;font-family:var(--wide);font-stretch:112%}
 html[data-lang="ko"] .hero .side p{font-family:var(--text)}
 .hero .cue{position:absolute;left:var(--pad);top:50%;display:flex;gap:10px;align-items:center}
 .hero .cue i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(215,255,58,.25);animation:pulse 2s infinite}
@@ -86,8 +87,11 @@ html[data-lang="ko"] .reveal{font-family:var(--text);font-weight:500;letter-spac
 .spread{display:grid;grid-template-columns:repeat(12,1fr);gap:0 20px;row-gap:22vh}
 .spread .s{font-family:var(--wide);font-stretch:110%;font-size:clamp(22px,2.3vw,36px);line-height:1.15;letter-spacing:-.02em}
 html[data-lang="ko"] .spread .s{font-family:var(--text);font-weight:500;letter-spacing:-.04em;line-height:1.35}
-.spread .s:nth-child(1){grid-column:6/span 5}
-.spread .s:nth-child(2){grid-column:2/span 5}
+.spread .carn{grid-column:1/span 4;grid-row:1/span 2;align-self:start}
+.spread .carn img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.spread .carn figcaption{margin-top:10px}
+.spread .s:nth-of-type(1){grid-column:7/span 5;grid-row:1;align-self:center}
+.spread .s:nth-of-type(2){grid-column:7/span 5;grid-row:2}
 .spread .s .label{display:block;margin-bottom:16px;color:var(--dim)}
 .up{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1.2s cubic-bezier(.2,.7,.1,1)}
 .up.in{opacity:1;transform:none}
@@ -186,19 +190,26 @@ html[data-lang="ko"] .inquiry label{font-family:var(--text)}
 .closing .end a.label{text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
 
 /* ---------- phones ---------- */
+@media (max-width:1200px) and (min-width:821px){
+  .hero .side figure{max-width:44vw}
+  .hero h1{font-size:clamp(64px,11vw,170px)}
+}
 @media (max-width:820px){
   body{font-size:16px}
   .hero{grid-template-columns:1fr;align-items:end;padding-bottom:9vh}
-  .hero .side{position:absolute;top:13vh;right:var(--pad);margin:0;flex-direction:column;align-items:flex-end}
-  .hero .side figure{width:44vw}
-  .hero .side p{text-align:right;max-width:13em}
+  .hero .side{left:0;right:0;top:0;bottom:auto;height:62svh;flex-direction:column;align-items:stretch;gap:0}
+  .hero .side figure{width:100%;height:100%;max-width:none;aspect-ratio:auto}
+  .hero .side img{object-position:55% 35%}
+  .hero .side p{display:none}
+  .hero h1{text-shadow:none}
   .hero .cue{top:auto;bottom:4vh}
   .hero h1{font-size:clamp(60px,19vw,120px)}
   .panel{padding:12vh var(--pad)}
   .indent{text-indent:0}
   .spread{row-gap:10vh}
-  .spread .s:nth-child(1),.spread .s:nth-child(2){grid-column:1/-1}
-  .spread .s:nth-child(1){padding-left:18vw}
+  .spread .carn,.spread .s:nth-of-type(1),.spread .s:nth-of-type(2){grid-column:1/-1;grid-row:auto}
+  .spread .carn{width:78%}
+  .spread .s:nth-of-type(1){padding-left:18vw}
   .bio .lead,.bio .photo,.facts,.lessons .facts,.lessons .intro-l,.inquiry{grid-column:1/-1;grid-row:auto}
   .bio .photo{margin-top:5vh}
   .facts div{grid-template-columns:1fr;gap:4px}
