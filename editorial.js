@@ -75,10 +75,11 @@
       // in from the right, then hold readable (drifting slowly if wider than the screen), then out to the left
       const holdA = pad, holdB = Math.min(pad, W - w - pad);
       let x;
-      if (t < 0.3) x = W + (holdA - W) * ease(t / 0.3);
-      else if (t < 0.6) x = holdA + (holdB - holdA) * ((t - 0.3) / 0.3);
-      else { const u = (t - 0.6) / 0.4; x = holdB + (-w - W * 0.1 - holdB) * u * u; }
-      const blur = Math.max(0, 1 - t / 0.3) * 14;
+      const start = W * 0.55;   // already half on screen when the section arrives
+      if (t < 0.25) x = start + (holdA - start) * ease(t / 0.25);
+      else if (t < 0.55) x = holdA + (holdB - holdA) * ((t - 0.25) / 0.3);
+      else { const u = (t - 0.55) / 0.45; x = holdB + (-w - W * 0.1 - holdB) * u * u; }
+      const blur = Math.max(0, 1 - t / 0.25) * 10;
       o.word.style.transform = `translate3d(${x}px,0,0)`;
       o.word.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
     });
