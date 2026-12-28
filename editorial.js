@@ -30,6 +30,20 @@
   const strips = $$(".strip").map(s => ({ s, track: $(".track", s), n: $(".count .n", s), bar: $(".count .bar-p i", s), count: $$("figure", s).length }));
   const giants = $$(".giant").map(g => ({ g, word: $(".word", g) }));
   let vh = innerHeight;
+  // the strip stays pinned exactly as long as it takes the last photo to reach the right margin
+  function sizeStrips() {
+    strips.forEach(o => {
+      const travel = Math.max(0, o.track.scrollWidth - innerWidth);
+      o.s.style.height = (innerHeight + travel) + "px";
+    });
+  }
+  sizeStrips();
+  addEventListener("resize", sizeStrips);
+  addEventListener("load", () => { sizeStrips(); frame(); });
+  $$(".strip img").forEach(im => im.complete || im.addEventListener("load", () => { sizeStrips(); frame(); }));
+  // header takes the colour of the panel under it, with a solid band once we leave the hero
+  const bar = $(".bar");
+  const darkEls = () => $$(".panel.dark, .giant.dark");
 
   function frame() {
     vh = innerHeight;
@@ -67,6 +81,10 @@
       o.word.style.transform = `translate3d(${x}px,0,0)`;
       o.word.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
     });
+    const y = 30;
+    const onDark = darkEls().some(el => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    bar.classList.toggle("on-dark", onDark);
+    bar.classList.toggle("solid", scrollY > vh * 0.6);
     // hero drifts and dims as the first panel slides over it
     const hero = $(".hero");
     const k = clamp(scrollY / vh);
