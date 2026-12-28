@@ -27,7 +27,7 @@
   $$(".up, .clip, .bio .photo").forEach(el => io.observe(el));
 
   // ---- scroll-driven pieces ----
-  const strips = $$(".strip").map(s => ({ s, track: $(".track", s), n: $(".count .n", s), bar: $(".count .bar-p i", s), count: $$("figure", s).length }));
+  const strips = $$(".strip").map(s => ({ s, cnt: $(".count", s), track: $(".track", s), n: $(".count .n", s), bar: $(".count .bar-p i", s), count: $$("figure", s).length }));
   const giants = $$(".giant").map(g => ({ g, word: $(".word", g) }));
   let vh = innerHeight;
   // the strip stays pinned exactly as long as it takes the last photo to reach the right margin
@@ -64,6 +64,7 @@
       const max = o.track.scrollWidth - innerWidth;
       o.track.style.transform = `translate3d(${-max * t}px,0,0)`;
       o.bar.style.transform = `scaleX(${t})`;
+      o.cnt.style.opacity = t > 0.985 ? "0" : "1";
       o.n.textContent = String(1 + Math.min(o.count - 1, Math.floor(t * o.count))).padStart(2, "0");
     });
     // giant word slides right to left, sharpening as it arrives
@@ -75,8 +76,8 @@
       const holdA = pad, holdB = Math.min(pad, W - w - pad);
       let x;
       if (t < 0.3) x = W + (holdA - W) * ease(t / 0.3);
-      else if (t < 0.72) x = holdA + (holdB - holdA) * ((t - 0.3) / 0.42);
-      else { const u = (t - 0.72) / 0.28; x = holdB + (-w - W * 0.1 - holdB) * u * u; }
+      else if (t < 0.6) x = holdA + (holdB - holdA) * ((t - 0.3) / 0.3);
+      else { const u = (t - 0.6) / 0.4; x = holdB + (-w - W * 0.1 - holdB) * u * u; }
       const blur = Math.max(0, 1 - t / 0.3) * 14;
       o.word.style.transform = `translate3d(${x}px,0,0)`;
       o.word.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";

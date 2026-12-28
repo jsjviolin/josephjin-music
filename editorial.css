@@ -101,7 +101,7 @@ html[data-lang="ko"] .spread .s{font-family:var(--text);font-weight:500;letter-s
 .strip figure:nth-child(3n+2) img{height:clamp(200px,34vh,400px)}
 .strip figure:nth-child(3n) img{height:clamp(260px,56vh,620px)}
 .strip figcaption{position:absolute;left:0;top:calc(100% + 10px);white-space:nowrap}
-.strip .count{position:absolute;left:var(--pad);bottom:5vh;display:flex;gap:14px;align-items:center}
+.strip .count{transition:opacity .3s;position:absolute;left:var(--pad);bottom:5vh;display:flex;gap:14px;align-items:center}
 .strip .bar-p{width:120px;height:1px;background:var(--line);position:relative}
 .strip .bar-p i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
 
@@ -112,6 +112,7 @@ html[data-lang="ko"] .spread .s{font-family:var(--text);font-weight:500;letter-s
 .giant .word{font-family:var(--wide);font-stretch:125%;font-weight:400;font-size:clamp(140px,30vw,520px);line-height:.8;letter-spacing:-.06em;white-space:nowrap;will-change:transform,filter}
 html[data-lang="ko"] .giant .word{font-family:var(--text);font-weight:600;letter-spacing:-.07em}
 .giant .word em{font-style:normal;color:var(--lime)}
+.giant + .panel{margin-top:-85vh;z-index:3}
 .giant .note{position:absolute;right:var(--pad);bottom:6vh;text-align:right}
 
 /* ---------- bio blocks ---------- */
@@ -137,7 +138,7 @@ html[data-lang="ko"] .bio .lead{font-family:var(--text);font-weight:500;letter-s
 .film{position:relative}
 .film video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
 .film video.playing{object-fit:contain}
-.film.tall video{aspect-ratio:9/16;max-height:78vh}
+.film.tall video{aspect-ratio:9/16;max-height:78vh;object-position:50% 12%}
 .film figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
 .film figcaption strong{font-family:var(--wide);font-stretch:112%;font-weight:500;font-size:clamp(18px,1.6vw,24px);letter-spacing:-.02em}
 html[data-lang="ko"] .film figcaption strong{font-family:var(--text);letter-spacing:-.04em}
