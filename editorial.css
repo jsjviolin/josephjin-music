@@ -58,7 +58,7 @@ html[data-lang="ko"] .hero .role{font-family:var(--text);font-weight:500;letter-
 .hero>div:first-child{position:relative;z-index:2}
 .hero .side{position:absolute;right:var(--pad);top:calc(64px + 2vh);bottom:7vh;display:flex;gap:18px;align-items:flex-end;flex-direction:row-reverse}
 .hero .side figure{height:100%;aspect-ratio:4/5;max-width:40vw;overflow:hidden;clip-path:inset(100% 0 0 0);animation:wipe 1.2s .35s cubic-bezier(.7,0,.2,1) forwards}
-.hero .side img{width:100%;height:100%;object-fit:cover;object-position:55% 40%;transform:scale(1.25);animation:settle 1.8s .35s cubic-bezier(.2,.7,.1,1) forwards}
+.hero .side img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scale(1.25);animation:settle 1.8s .35s cubic-bezier(.2,.7,.1,1) forwards}
 .hero .side p{max-width:12em;align-self:flex-start;font-size:12px;line-height:1.35;font-family:var(--wide);font-stretch:112%}
 html[data-lang="ko"] .hero .side p{font-family:var(--text)}
 .hero .cue{position:absolute;left:var(--pad);top:50%;display:flex;gap:10px;align-items:center}
@@ -88,7 +88,7 @@ html[data-lang="ko"] .reveal{font-family:var(--text);font-weight:500;letter-spac
 .spread .s{font-family:var(--wide);font-stretch:110%;font-size:clamp(22px,2.3vw,36px);line-height:1.15;letter-spacing:-.02em}
 html[data-lang="ko"] .spread .s{font-family:var(--text);font-weight:500;letter-spacing:-.04em;line-height:1.35}
 .spread .carn{grid-column:1/span 4;grid-row:1/span 2;align-self:start}
-.spread .carn img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.spread .carn img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .spread .carn figcaption{margin-top:10px}
 .spread .s:nth-of-type(1){grid-column:7/span 5;grid-row:1;align-self:center}
 .spread .s:nth-of-type(2){grid-column:7/span 5;grid-row:2}
@@ -99,11 +99,12 @@ html[data-lang="ko"] .spread .s{font-family:var(--text);font-weight:500;letter-s
 /* ---------- photo strip: scrolling down moves it sideways ---------- */
 .strip{position:relative;z-index:2;background:var(--paper);height:300vh}
 .strip .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
-.strip .track{display:flex;gap:clamp(16px,2vw,32px);padding:0 var(--pad);align-items:center;will-change:transform}
-.strip figure{flex:none;position:relative}
-.strip figure img{height:clamp(240px,46vh,520px);width:auto;object-fit:cover;filter:saturate(.92)}
-.strip figure:nth-child(3n+2) img{height:clamp(200px,34vh,400px)}
-.strip figure:nth-child(3n) img{height:clamp(260px,56vh,620px)}
+.strip .track{display:flex;gap:clamp(14px,1.6vw,28px);padding:0 var(--pad);align-items:center;will-change:transform}
+.strip{--ph:clamp(300px,60vh,620px)}
+.strip figure{flex:none;position:relative;width:calc(var(--ph) * .8);height:var(--ph)}
+.strip figure .fr{position:absolute;inset:0;overflow:hidden;background:#e4e3dd}
+.strip figure img{position:absolute;top:0;left:-8%;width:116%;max-width:none;height:100%;object-fit:cover;will-change:transform;transition:filter .5s}
+.strip figure:hover img{filter:brightness(1.04)}
 .strip figcaption{position:absolute;left:0;top:calc(100% + 10px);white-space:nowrap}
 .strip .count{transition:opacity .3s;position:absolute;left:var(--pad);bottom:5vh;display:flex;gap:14px;align-items:center}
 .strip .bar-p{width:120px;height:1px;background:var(--line);position:relative}
@@ -138,11 +139,11 @@ html[data-lang="ko"] .bio .lead{font-family:var(--text);font-weight:500;letter-s
 .clip.in{clip-path:inset(0)}
 
 /* ---------- listen ---------- */
-.listen-grid{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,1fr);align-items:end;gap:clamp(18px,3vw,44px);margin-top:4vh}
+.listen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:1040px;align-items:start;gap:clamp(18px,3vw,44px);margin-top:4vh}
 .film{position:relative}
-.film video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.film video{width:100%;aspect-ratio:4/5;object-fit:cover;background:#000}
 .film video.playing{object-fit:contain}
-.film.tall video{aspect-ratio:9/16;max-height:78vh;object-position:50% 12%}
+.film.tall video{object-position:50% 15%}
 .film figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
 .film figcaption strong{font-family:var(--wide);font-stretch:112%;font-weight:500;font-size:clamp(18px,1.6vw,24px);letter-spacing:-.02em}
 html[data-lang="ko"] .film figcaption strong{font-family:var(--text);letter-spacing:-.04em}
@@ -214,7 +215,8 @@ html[data-lang="ko"] .inquiry label{font-family:var(--text)}
   .bio .photo{margin-top:5vh}
   .facts div{grid-template-columns:1fr;gap:4px}
   .listen-grid{grid-template-columns:1fr}
-  .film.tall video{max-height:none;width:72%;margin:0 auto}
+  .strip{--ph:clamp(280px,56vh,480px)}
+
   .inquiry .row{grid-template-columns:1fr;gap:0}
   .giant{height:240vh}
   .giant .word{font-size:clamp(110px,34vw,220px)}

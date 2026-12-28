@@ -27,7 +27,7 @@
   $$(".up, .clip, .bio .photo").forEach(el => io.observe(el));
 
   // ---- scroll-driven pieces ----
-  const strips = $$(".strip").map(s => ({ s, cnt: $(".count", s), track: $(".track", s), n: $(".count .n", s), bar: $(".count .bar-p i", s), count: $$("figure", s).length }));
+  const strips = $$(".strip").map(s => ({ s, imgs: $$(".fr img", s), cnt: $(".count", s), track: $(".track", s), n: $(".count .n", s), bar: $(".count .bar-p i", s), count: $$("figure", s).length }));
   const giants = $$(".giant").map(g => ({ g, word: $(".word", g) }));
   let vh = innerHeight;
   // the strip stays pinned exactly as long as it takes the last photo to reach the right margin
@@ -80,6 +80,8 @@
       o.track.style.transform = `translate3d(${-max * t}px,0,0)`;
       o.bar.style.transform = `scaleX(${t})`;
       o.cnt.style.opacity = t > 0.985 ? "0" : "1";
+      // each photo drifts a little inside its frame, against the direction of travel
+      o.imgs.forEach(im => { const r2 = im.parentNode.getBoundingClientRect(); const c = Math.max(-0.6, Math.min(0.6, (r2.left + r2.width / 2) / innerWidth - 0.5)); im.style.transform = `translate3d(${(-c * 6).toFixed(2)}%,0,0)`; });
       o.n.textContent = String(1 + Math.min(o.count - 1, Math.floor(t * o.count))).padStart(2, "0");
     });
     // giant word slides right to left, sharpening as it arrives
