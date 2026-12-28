@@ -39,6 +39,21 @@
   }
   sizeStrips();
   addEventListener("resize", sizeStrips);
+  // each giant word is sized so it fits the screen width exactly (between the margins)
+  function fitWords() {
+    const W = innerWidth, pad = Math.min(56, Math.max(20, W * 0.04));
+    giants.forEach(o => {
+      o.word.style.fontSize = "";
+      const span = [...o.word.children].find(s => s.offsetParent !== null) || o.word;
+      const base = parseFloat(getComputedStyle(o.word).fontSize);
+      const w = span.getBoundingClientRect().width;
+      if (w > 0) o.word.style.fontSize = Math.min(base, base * (W - 2 * pad) / w * 0.98) + "px";
+    });
+  }
+  fitWords();
+  addEventListener("resize", fitWords);
+  document.fonts && document.fonts.ready.then(() => { fitWords(); frame(); });
+  $("#lang").addEventListener("click", () => setTimeout(() => { fitWords(); frame(); }, 0));
   addEventListener("load", () => { sizeStrips(); frame(); });
   $$(".strip img").forEach(im => im.complete || im.addEventListener("load", () => { sizeStrips(); frame(); }));
   // header takes the colour of the panel under it, with a solid band once we leave the hero
@@ -71,7 +86,8 @@
     giants.forEach(o => {
       const r = o.g.getBoundingClientRect();
       const t = clamp(-r.top / (r.height - vh));
-      const w = o.word.scrollWidth, W = innerWidth, pad = Math.min(56, Math.max(20, W * 0.04));
+      const vis = [...o.word.children].find(s => s.offsetParent !== null) || o.word;
+      const w = vis.getBoundingClientRect().width, W = innerWidth, pad = Math.min(56, Math.max(20, W * 0.04));
       // in from the right, then hold readable (drifting slowly if wider than the screen), then out to the left
       const holdA = pad, holdB = Math.min(pad, W - w - pad);
       let x;
@@ -79,8 +95,9 @@
       if (t < 0.25) x = start + (holdA - start) * ease(t / 0.25);
       else if (t < 0.55) x = holdA + (holdB - holdA) * ((t - 0.25) / 0.3);
       else { const u = (t - 0.55) / 0.45; x = holdB + (-w - W * 0.1 - holdB) * u * u; }
-      const blur = Math.max(0, 1 - t / 0.25) * 10;
       o.word.style.transform = `translate3d(${x}px,0,0)`;
+      // blurred only while part of the word is still off the right edge; sharp the moment it is all in
+      const blur = t < 0.5 ? Math.min(10, Math.max(0, x + w - W) / W * 40) : 0;
       o.word.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
     });
     const y = 30;
