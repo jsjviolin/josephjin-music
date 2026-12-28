@@ -122,3 +122,11 @@
   $("#lang").addEventListener("click", () => setTimeout(frame, 0));
   frame();
 }
+
+// the violin loop plays only while it is on screen
+(() => {
+  const v = document.querySelector(".carn video");
+  if (!v) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); return; }
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.2 }).observe(v);
+})();
